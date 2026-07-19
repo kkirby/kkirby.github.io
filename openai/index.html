@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1220">
+  <meta name="referrer" content="no-referrer">
+  <title>OpenAI Console</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --card-2: #eef1f7;
+      --text: #101828;
+      --muted: #475467;
+      --faint: #98a2b3;
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.10);
+      --on-accent: #ffffff;
+      --border: #e4e7ec;
+      --danger: #b42318;
+      --danger-soft: rgba(180, 35, 24, 0.08);
+      --ok: #067647;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --card: #111927;
+        --card-2: #18202f;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --faint: #64748b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.14);
+        --on-accent: #0b1220;
+        --border: #1f2937;
+        --danger: #f97066;
+        --danger-soft: rgba(249, 112, 102, 0.12);
+        --ok: #4ade80;
+        --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+        --code-bg: #0a0f1c;
+        --code-text: #dbe4f0;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--accent); }
+    :is(button, input, select, textarea, summary, a):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    /* ---------- Setup screen ---------- */
+    .setup {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: calc(1.5rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 20% 0%, var(--accent-soft), transparent 45%),
+        var(--bg);
+    }
+    .setup-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.75rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .setup-card h1 { margin: 0 0 0.35rem; font-size: 1.45rem; letter-spacing: -0.01em; }
+    .setup-card p { margin: 0.35rem 0 1rem; color: var(--muted); font-size: 0.925rem; line-height: 1.55; }
+    .key-row { display: flex; gap: 0.5rem; }
+    .key-row input {
+      flex: 1;
+      min-width: 0;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.7rem 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.875rem;
+    }
+    .setup-note { font-size: 0.8125rem !important; color: var(--faint) !important; }
+    .setup-actions { display: flex; gap: 0.6rem; margin-top: 1.1rem; align-items: center; }
+
+    /* ---------- App shell ---------- */
+    .app {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .app[hidden], .setup[hidden] { display: none; }
+
+    .topbar {
+      flex: none;
+      padding: calc(0.6rem + env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-left)) 0.6rem max(0.9rem, env(safe-area-inset-right));
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .topbar-row { display: flex; align-items: center; gap: 0.55rem; }
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-right: auto;
+      white-space: nowrap;
+    }
+    .brand::before {
+      content: "";
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    @media (max-width: 460px) {
+      .brand span { display: none; } /* keep the dot; the name won't fit next to tabs + actions */
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.32rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+    }
+
+    .icon-btn {
+      flex: none;
+      width: 36px; height: 36px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--muted);
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--faint); }
+    .icon-btn svg { width: 17px; height: 17px; }
+    .icon-btn.spinning svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .model-row select {
+      flex: 1;
+      min-width: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--card) url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.7rem center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.42rem 2rem 0.42rem 0.7rem;
+      font-size: 0.845rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------- Views ---------- */
+    .view {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 1rem max(0.9rem, env(safe-area-inset-left)) 0.75rem max(0.9rem, env(safe-area-inset-right));
+      scroll-behavior: smooth;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .view { scroll-behavior: auto; }
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    .app[data-mode="chat"] #imageView { display: none; }
+    .app[data-mode="image"] #chatView,
+    .app[data-mode="image"] .composer,
+    .app[data-mode="image"] #chatChips,
+    .app[data-mode="image"] #chatError,
+    .app[data-mode="image"] #newChatBtn { display: none; }
+
+    .empty {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--faint);
+      font-size: 0.925rem;
+      padding: 2rem 1rem;
+    }
+    .empty strong { color: var(--muted); font-weight: 600; display: block; margin-bottom: 0.3rem; font-size: 1.05rem; }
+
+    /* ---------- Chat ---------- */
+    .chat-log { display: flex; flex-direction: column; gap: 0.85rem; padding-bottom: 0.5rem; }
+    .msg { display: flex; flex-direction: column; max-width: 88%; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.assistant { align-self: flex-start; width: 100%; max-width: 100%; }
+    @media (min-width: 720px) {
+      .msg.assistant { max-width: 92%; }
+      .msg.user { max-width: 72%; }
+    }
+    .bubble {
+      border-radius: var(--radius);
+      padding: 0.65rem 0.9rem;
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .msg.user .bubble {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-bottom-right-radius: 6px;
+      white-space: pre-wrap;
+    }
+    .msg.assistant .bubble {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 6px;
+    }
+    .msg-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.3rem;
+      padding: 0 0.25rem;
+      font-size: 0.75rem;
+      color: var(--faint);
+    }
+    .msg-meta .warn { color: var(--danger); }
+    .msg-thumbs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.35rem; justify-content: flex-end; }
+    .msg-thumbs img {
+      width: 72px; height: 72px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+    .typing i {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--faint);
+      animation: blink 1.2s infinite ease-in-out;
+    }
+    .typing i:nth-child(2) { animation-delay: 0.15s; }
+    .typing i:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes blink { 0%, 70%, 100% { opacity: 0.25; } 35% { opacity: 1; } }
+
+    /* Markdown inside assistant bubbles */
+    .md > :first-child { margin-top: 0; }
+    .md > :last-child { margin-bottom: 0; }
+    .md p, .md ul, .md ol { margin: 0.55em 0; }
+    .md h1, .md h2, .md h3, .md h4 { margin: 0.9em 0 0.4em; line-height: 1.3; }
+    .md h1 { font-size: 1.2em; } .md h2 { font-size: 1.1em; } .md h3, .md h4 { font-size: 1em; }
+    .md ul, .md ol { padding-left: 1.35em; }
+    .md li { margin: 0.2em 0; }
+    .md blockquote {
+      margin: 0.6em 0;
+      padding: 0.1em 0.9em;
+      border-left: 3px solid var(--accent);
+      color: var(--muted);
+      background: var(--accent-soft);
+      border-radius: 4px;
+    }
+    .md code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.08em 0.35em;
+    }
+    .md hr { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }
+    .md img { max-width: 100%; border-radius: 8px; }
+    .md table {
+      display: block;
+      overflow-x: auto;
+      border-collapse: collapse;
+      margin: 0.6em 0;
+      font-size: 0.875em;
+      max-width: 100%;
+    }
+    .md th, .md td { border: 1px solid var(--border); padding: 0.35em 0.6em; text-align: left; }
+    .md th { background: var(--card-2); }
+
+    .code-block {
+      margin: 0.65em 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+    }
+    .code-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.3rem 0.4rem 0.3rem 0.8rem;
+      background: rgba(255, 255, 255, 0.06);
+      color: #9fb0c7;
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      text-transform: lowercase;
+    }
+    .copy-btn {
+      border: 0;
+      background: transparent;
+      color: #9fb0c7;
+      font-size: 0.72rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; }
+    .copy-btn svg { width: 13px; height: 13px; }
+    .code-block pre {
+      margin: 0;
+      padding: 0.75rem 0.9rem;
+      overflow-x: auto;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+    .code-block pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+
+    /* ---------- Composer ---------- */
+    .composer-wrap {
+      flex: none;
+      padding: 0.5rem max(0.9rem, env(safe-area-inset-left)) calc(0.55rem + env(safe-area-inset-bottom)) max(0.9rem, env(safe-area-inset-right));
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chips:empty { display: none; }
+    .chip {
+      position: relative;
+      width: 58px; height: 58px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      flex: none;
+    }
+    .chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .chip button {
+      position: absolute;
+      top: 3px; right: 3px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 11px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.4rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 0.35rem 0.4rem 0.35rem 0.35rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .composer:focus-within { border-color: var(--accent); }
+    .composer textarea {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      resize: none;
+      max-height: 170px;
+      padding: 0.5rem 0.25rem;
+      line-height: 1.45;
+      font-size: 0.9375rem;
+      outline: none;
+    }
+    .composer .icon-btn { border: 0; background: transparent; width: 38px; height: 38px; border-radius: 50%; }
+    .send-btn {
+      flex: none;
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: grid;
+      place-items: center;
+    }
+    .send-btn:disabled { opacity: 0.45; cursor: default; }
+    .send-btn svg { width: 17px; height: 17px; }
+    .send-btn.stop { background: var(--danger); color: #fff; }
+
+    .foot-note {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.7rem;
+      color: var(--faint);
+      line-height: 1.4;
+      padding: 0 0.3rem;
+    }
+    .foot-note span { flex: 1; }
+    .foot-note button {
+      border: 0;
+      background: none;
+      color: var(--faint);
+      font-size: 0.7rem;
+      text-decoration: underline;
+      padding: 0.2rem;
+      white-space: nowrap;
+    }
+    .foot-note button:hover { color: var(--muted); }
+
+    .inline-error {
+      margin: 0 0 0.1rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+      color: var(--danger);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .inline-error[hidden] { display: none; }
+
+    /* ---------- Image mode ---------- */
+    .image-form {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .image-form textarea {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 0.6rem 0.75rem;
+      resize: vertical;
+      min-height: 68px;
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 0.55rem;
+    }
+    .param-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .param-grid select, .param-grid input {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 9px;
+      padding: 0.42rem 0.55rem;
+      font-size: 0.875rem;
+      width: 100%;
+      min-width: 0;
+    }
+    .image-form details {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.7rem;
+    }
+    .image-form summary { cursor: pointer; font-size: 0.8125rem; color: var(--muted); font-weight: 600; }
+    .image-form details[open] summary { margin-bottom: 0.55rem; }
+    .form-row { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn svg { width: 15px; height: 15px; }
+    .btn:hover { border-color: var(--faint); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+    .btn.primary:disabled { opacity: 0.55; cursor: default; }
+    .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+    .status-text { font-size: 0.8125rem; color: var(--muted); }
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid var(--accent-soft);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+      vertical-align: -2px;
+    }
+
+    .batch { margin-top: 1.1rem; }
+    .batch-head { font-size: 0.78rem; color: var(--faint); margin-bottom: 0.45rem; padding: 0 0.15rem; overflow-wrap: anywhere; }
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 0.7rem;
+    }
+    .img-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .img-card img { width: 100%; display: block; background: var(--card-2); aspect-ratio: auto; }
+    .img-card-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.4rem 0.55rem;
+    }
+    .img-card-bar .cap {
+      font-size: 0.72rem;
+      color: var(--faint);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.28rem 0.55rem;
+      white-space: nowrap;
+    }
+    .dl-btn:hover { border-color: var(--accent); }
+    .dl-btn svg { width: 13px; height: 13px; }
+
+    /* ---------- Toasts ---------- */
+    #toasts {
+      position: fixed;
+      top: calc(0.7rem + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      width: min(94vw, 420px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      box-shadow: var(--shadow);
+      animation: toast-in 0.22s ease-out;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.ok { border-left-color: var(--ok); }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+
+    /* ---------- Settings dialog ---------- */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--card);
+      color: var(--text);
+      padding: 0;
+      width: min(94vw, 440px);
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: rgba(10, 15, 28, 0.55); backdrop-filter: blur(2px); }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .dlg-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 1.1rem; }
+    .dlg-section h3 {
+      margin: 0 0 0.45rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+    }
+    .dlg-section p { margin: 0.3rem 0; font-size: 0.845rem; color: var(--muted); line-height: 1.5; }
+    .key-mask {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.845rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.6rem;
+      display: inline-block;
+    }
+
+    /* ---------- Debug panel ---------- */
+    .debug-panel {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 50;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -10px 30px rgba(10, 15, 28, 0.25);
+      border-radius: 16px 16px 0 0;
+      max-height: 60dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .debug-panel[hidden] { display: none; }
+    .debug-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .debug-head .count { color: var(--faint); font-weight: 400; }
+    .debug-head .grow { flex: 1; }
+    .debug-head button {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 8px;
+      font-size: 0.72rem;
+      padding: 0.3rem 0.6rem;
+    }
+    .debug-body {
+      overflow-y: auto;
+      padding: 0.5rem 0.9rem 0.9rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.5;
+    }
+    .dbg-entry { padding: 0.25rem 0; border-bottom: 1px dotted var(--border); }
+    .dbg-entry .t { color: var(--faint); margin-right: 0.5rem; }
+    .dbg-entry .lvl { font-weight: 700; margin-right: 0.5rem; }
+    .dbg-entry.warn .lvl { color: #b54708; }
+    .dbg-entry.error .lvl { color: var(--danger); }
+    .dbg-entry.info .lvl { color: var(--accent); }
+    .dbg-entry.debug .lvl { color: var(--faint); }
+    .dbg-entry details { margin-top: 0.15rem; }
+    .dbg-entry summary { cursor: pointer; color: var(--faint); }
+    .dbg-entry pre {
+      margin: 0.25rem 0 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--card-2);
+      border-radius: 6px;
+      padding: 0.4rem 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="toasts" role="status" aria-live="polite"></div>
+
+  <!-- First-run / key setup -->
+  <section id="setup" class="setup" hidden>
+    <div class="setup-card">
+      <h1>OpenAI Console</h1>
+      <p>A personal front-end for the OpenAI API. Paste an API key to get started —
+        you can create one on the
+        <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI API keys page</a>.</p>
+      <div id="setupError" class="inline-error" hidden></div>
+      <div class="key-row">
+        <input id="keyInput" type="password" placeholder="sk-..." autocomplete="off"
+               autocapitalize="off" spellcheck="false" aria-label="OpenAI API key">
+        <button id="keyShowBtn" class="icon-btn" type="button" title="Show / hide key" aria-label="Show or hide key">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="setup-actions">
+        <button id="keySaveBtn" class="btn primary" type="button">Save &amp; connect</button>
+        <button id="keyCancelBtn" class="btn" type="button" hidden>Cancel</button>
+        <span id="setupStatus" class="status-text"></span>
+      </div>
+      <p class="setup-note" style="margin-top:1rem">
+        This app runs entirely in your browser. The key is stored only in this browser's
+        localStorage and is sent to <code>api.openai.com</code> — nowhere else.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <div id="app" class="app" data-mode="chat" hidden>
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand"><span>OpenAI Console</span></div>
+        <nav class="tabs" role="tablist" aria-label="Mode">
+          <button id="tabChat" class="tab" role="tab" aria-selected="true">Chat</button>
+          <button id="tabImages" class="tab" role="tab" aria-selected="false">Images</button>
+        </nav>
+        <button id="newChatBtn" class="icon-btn" title="New chat" aria-label="New chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+      <div class="topbar-row model-row">
+        <select id="modelSelect" aria-label="Model">
+          <option value="">Loading models…</option>
+        </select>
+        <button id="refreshModelsBtn" class="icon-btn" title="Refresh model list" aria-label="Refresh model list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat view -->
+    <main id="chatView" class="view" aria-label="Chat">
+      <div id="chatEmpty" class="empty">
+        <div>
+          <strong>Start a conversation</strong>
+          Replies stream in live. Attach or paste images to ask about them.<br>
+          History is chained server-side by OpenAI — only the last response ID is kept here.
+        </div>
+      </div>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
+    </main>
+
+    <!-- Image view -->
+    <main id="imageView" class="view" aria-label="Image generation">
+      <form id="imageForm" class="image-form">
+        <textarea id="imgPrompt" placeholder="Describe the image you want…" rows="3"></textarea>
+        <div id="imgRefChips" class="chips"></div>
+        <div class="param-grid">
+          <label>Size <select id="imgSize"></select></label>
+          <label>Quality <select id="imgQuality"></select></label>
+          <label>Count <input id="imgN" type="number" min="1" max="10" value="1" inputmode="numeric"></label>
+        </div>
+        <details id="imgAdvanced">
+          <summary>Advanced</summary>
+          <div class="param-grid">
+            <label>Format
+              <select id="imgFormat">
+                <option value="auto">auto (png)</option>
+                <option value="png">png</option>
+                <option value="jpeg">jpeg</option>
+                <option value="webp">webp</option>
+              </select>
+            </label>
+            <label>Background
+              <select id="imgBackground">
+                <option value="auto">auto</option>
+                <option value="transparent">transparent</option>
+                <option value="opaque">opaque</option>
+              </select>
+            </label>
+            <label>Compression
+              <input id="imgCompression" type="number" min="0" max="100" placeholder="default" inputmode="numeric">
+            </label>
+          </div>
+        </details>
+        <div id="imageError" class="inline-error" hidden></div>
+        <div class="form-row">
+          <button id="imgGenerateBtn" class="btn primary" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            Generate
+          </button>
+          <button id="imgAttachBtn" class="btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            Reference images
+          </button>
+          <span id="imgStatus" class="status-text"></span>
+        </div>
+      </form>
+      <div id="imageResults"></div>
+      <div id="imageEmpty" class="empty" style="height:auto;padding:3rem 1rem">
+        <div>
+          <strong>No images yet</strong>
+          Generated images appear here with download buttons.<br>
+          Attach reference images to edit or combine them instead of generating from scratch.
+        </div>
+      </div>
+    </main>
+
+    <!-- Composer / footer -->
+    <footer class="composer-wrap">
+      <div id="chatError" class="inline-error" hidden></div>
+      <div id="chatChips" class="chips"></div>
+      <div class="composer">
+        <button id="chatAttachBtn" class="icon-btn" title="Attach image" aria-label="Attach image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <textarea id="composerInput" rows="1" placeholder="Message…" aria-label="Message"></textarea>
+        <button id="sendBtn" class="send-btn" title="Send" aria-label="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+        <button id="stopBtn" class="send-btn stop" title="Stop" aria-label="Stop" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+      </div>
+      <div class="foot-note">
+        <span>Client-side app: your API key lives only in this browser's localStorage and is sent
+          only to api.openai.com.</span>
+        <button id="debugToggleBtn" type="button">Debug log</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings -->
+  <dialog id="settingsDialog" aria-label="Settings">
+    <div class="dlg-head">
+      Settings
+      <button id="settingsCloseBtn" class="icon-btn" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dlg-body">
+      <div class="dlg-section">
+        <h3>API key</h3>
+        <p><span id="settingsKeyMask" class="key-mask">—</span></p>
+        <div class="form-row" style="margin-top:0.55rem">
+          <button id="replaceKeyBtn" class="btn" type="button">Replace key</button>
+          <button id="clearKeyBtn" class="btn danger" type="button">Clear key</button>
+        </div>
+      </div>
+      <div class="dlg-section">
+        <h3>Models</h3>
+        <p id="settingsModelsInfo">—</p>
+        <button id="settingsRefreshBtn" class="btn" type="button" style="margin-top:0.35rem">Refresh model list</button>
+      </div>
+      <div class="dlg-section">
+        <h3>About</h3>
+        <p>A static, client-side front-end for the OpenAI API (Responses + Images).
+          Nothing is sent anywhere except <code>api.openai.com</code>; conversation history is
+          stored by OpenAI (30 days) and chained via <code>previous_response_id</code>.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Debug panel -->
+  <div id="debugPanel" class="debug-panel" hidden aria-label="Debug log">
+    <div class="debug-head">
+      Debug log <span id="debugCount" class="count">(0)</span>
+      <span class="grow"></span>
+      <button id="debugCopyBtn" type="button">Copy all</button>
+      <button id="debugClearBtn" type="button">Clear</button>
+      <button id="debugCloseBtn" type="button">Close</button>
+    </div>
+    <div id="debugBody" class="debug-body"></div>
+  </div>
+
+  <input id="filePickChat" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+  <input id="filePickImage" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+
+  <noscript><p style="padding:2rem;text-align:center">This app requires JavaScript.</p></noscript>
+
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/marked/16.3.0/lib/marked.umd.min.js" crossorigin="anonymous"></script>
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.8/purify.min.js" crossorigin="anonymous"></script>
+
+  <script type="module">
+    'use strict';
+
+    /* ================= Utilities ================= */
+    const $ = (id) => document.getElementById(id);
+    const API_BASE = 'https://api.openai.com';
+    const LS_PREFIX = 'oai.';
+
+    const store = {
+      get(k) {
+        try { const v = localStorage.getItem(LS_PREFIX + k); return v === null ? null : JSON.parse(v); }
+        catch { return null; }
+      },
+      set(k, v) {
+        try { localStorage.setItem(LS_PREFIX + k, JSON.stringify(v)); }
+        catch (e) { log('warn', 'storage.write_failed', { key: k, error: String(e) }); }
+      },
+      del(k) { try { localStorage.removeItem(LS_PREFIX + k); } catch {} },
+    };
+
+    const fmtBytes = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    /* ================= Debug logger =================
+       Central log. The API key must never appear here: redaction happens at
+       write time, on the serialized detail. */
+    const LOGS = [];
+    const LOG_MAX = 300;
+
+    function redact(str) {
+      let s = String(str);
+      const key = getKey();
+      if (key) s = s.split(key).join('sk-***');
+      return s
+        .replace(/sk-[A-Za-z0-9_-]{10,}/g, 'sk-***')
+        .replace(/Bearer\s+[A-Za-z0-9._~+/=-]{10,}/g, 'Bearer sk-***');
+    }
+
+    function log(level, event, detail) {
+      let safeDetail = null;
+      if (detail !== undefined && detail !== null) {
+        try { safeDetail = JSON.parse(redact(JSON.stringify(detail))); }
+        catch { safeDetail = { note: 'unserializable detail' }; }
+      }
+      const entry = { ts: new Date().toISOString(), level, event, detail: safeDetail };
+      LOGS.push(entry);
+      if (LOGS.length > LOG_MAX) LOGS.splice(0, LOGS.length - LOG_MAX);
+      if (console[level]) console[level]('[oai]', event, safeDetail ?? '');
+      if (!$('debugPanel').hidden) appendDebugEntry(entry);
+      $('debugCount').textContent = '(' + LOGS.length + ')';
+    }
+
+    function appendDebugEntry(entry) {
+      const div = document.createElement('div');
+      div.className = 'dbg-entry ' + entry.level;
+      const t = entry.ts.slice(11, 23);
+      let html = '<span class="t">' + t + '</span><span class="lvl">' + entry.level.toUpperCase() +
+        '</span><span class="ev">' + esc(entry.event) + '</span>';
+      if (entry.detail && Object.keys(entry.detail).length) {
+        html += '<details><summary>detail</summary><pre>' + esc(JSON.stringify(entry.detail, null, 2)) + '</pre></details>';
+      }
+      div.innerHTML = html;
+      const body = $('debugBody');
+      body.appendChild(div);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function renderDebugPanel() {
+      $('debugBody').innerHTML = '';
+      LOGS.forEach(appendDebugEntry);
+      $('debugCount').textContent = '(' + LOGS.length + ')';
+    }
+
+    /* ================= Toasts ================= */
+    function toast(msg, kind = 'info', ms = 5000) {
+      const el = document.createElement('div');
+      el.className = 'toast ' + kind;
+      el.textContent = msg;
+      el.addEventListener('click', () => el.remove());
+      $('toasts').appendChild(el);
+      setTimeout(() => el.remove(), ms);
+    }
+
+    /* ================= Key management ================= */
+    function getKey() { return store.get('key') || ''; }
+    function setKey(k) { store.set('key', k); }
+    function maskKey(k) { return k.length > 12 ? k.slice(0, 7) + '…' + k.slice(-4) : 'sk-…'; }
+
+    /* ================= API core ================= */
+    class ApiError extends Error {
+      constructor(status, message, code) { super(message); this.status = status; this.code = code; }
+    }
+
+    function summarizeBody(json, form) {
+      if (json) {
+        const c = { ...json };
+        if (c.input) c.input = summarizeInput(c.input);
+        return c;
+      }
+      if (form) {
+        const parts = [];
+        for (const [k, v] of form.entries()) {
+          parts.push(v instanceof Blob ? k + '=<file ' + fmtBytes(v.size) + '>' : k + '=' + String(v).slice(0, 120));
+        }
+        return { multipart: parts };
+      }
+      return undefined;
+    }
+
+    function summarizeInput(input) {
+      if (typeof input === 'string') return input.length > 300 ? input.slice(0, 300) + '… [' + input.length + ' chars]' : input;
+      return input.map((msg) => ({
+        role: msg.role,
+        content: (msg.content || []).map((p) =>
+          p.type === 'input_image'
+            ? { type: 'input_image', image_url: '<data url ' + fmtBytes((p.image_url || '').length) + '>' }
+            : { type: p.type, text: (p.text || '').slice(0, 300) }),
+      }));
+    }
+
+    async function apiRequest(path, { method = 'GET', json, form, signal, key } = {}) {
+      const headers = { Authorization: 'Bearer ' + (key || getKey()) };
+      let body;
+      if (json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(json); }
+      else if (form) { body = form; } // browser sets the multipart boundary
+      log('info', 'http.request', { method, path, body: summarizeBody(json, form) });
+      const started = performance.now();
+      let res;
+      try {
+        res = await fetch(API_BASE + path, { method, headers, body, signal });
+      } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        log('error', 'http.network_error', { path, error: String(e) });
+        throw new ApiError(0, 'Network error — could not reach api.openai.com. Check your connection and try again.');
+      }
+      const ms = Math.round(performance.now() - started);
+      if (!res.ok) {
+        let msg = 'HTTP ' + res.status + ' ' + res.statusText, code = null;
+        try {
+          const text = await res.text();
+          try {
+            const j = JSON.parse(text);
+            if (j && j.error && j.error.message) { msg = j.error.message; code = j.error.code || j.error.type || null; }
+          } catch { if (text) msg = text.slice(0, 400); }
+        } catch {}
+        log('error', 'http.error', { path, status: res.status, ms, code, message: msg });
+        throw new ApiError(res.status, msg, code);
+      }
+      log('info', 'http.response', { path, status: res.status, ms, contentType: res.headers.get('content-type') });
+      return res;
+    }
+
+    function handleError(err, inlineEl) {
+      if (err && err.name === 'AbortError') return;
+      const status = err instanceof ApiError ? err.status : -1;
+      let msg;
+      if (status === 401) {
+        msg = 'API key rejected (401). ' + err.message;
+        showSetup('Your API key was rejected by OpenAI (401): ' + err.message + ' — paste a valid key to continue.');
+      } else if (status === 429) {
+        msg = 'Rate limited (429) — wait a moment and retry. Repeated 429s usually mean a usage/quota cap; check your plan and billing on platform.openai.com. Details: ' + err.message;
+      } else if (status === 0) {
+        msg = err.message;
+      } else if (status > 0) {
+        msg = err.message; // OpenAI's error.message, verbatim
+      } else {
+        msg = 'Unexpected error: ' + (err && err.message ? err.message : String(err));
+        log('error', 'app.unexpected_error', { error: String(err && err.stack || err) });
+      }
+      toast(msg, 'error', 7000);
+      if (inlineEl) { inlineEl.textContent = msg; inlineEl.hidden = false; }
+    }
+
+    /* ================= Models ================= */
+    const IMAGE_MODEL_RE = /(gpt-image|dall-e|(^|[-_])image($|[-_]))/i;
+    const HIDDEN_MODEL_RE = /(embed|tts|whisper|transcribe|moderation|realtime|audio|sora|computer-use|davinci|babbage|instruct|search)/i;
+    const CHAT_PREFS = [/^gpt-5\.6/i, /^gpt-5/i, /^gpt-4\.1/i, /^gpt-4o/i, /^o\d/i];
+    const IMAGE_PREFS = [/^gpt-image-2/i, /^gpt-image/i, /^dall-e-3/i];
+
+    const state = {
+      mode: 'chat',
+      groups: { chat: [], image: [] },
+      chat: { prevId: null, attachments: [], abort: null, turns: 0, follow: true },
+      image: { refs: [], busy: false },
+    };
+
+    function classifyModels(list) {
+      const groups = { chat: [], image: [] };
+      for (const m of list) {
+        if (IMAGE_MODEL_RE.test(m.id)) groups.image.push(m);
+        else if (!HIDDEN_MODEL_RE.test(m.id)) groups.chat.push(m);
+      }
+      const byNew = (a, b) => (b.created || 0) - (a.created || 0) || a.id.localeCompare(b.id);
+      groups.chat.sort(byNew);
+      groups.image.sort(byNew);
+      return groups;
+    }
+
+    function pickDefault(group, savedKey, prefs) {
+      const saved = store.get(savedKey);
+      if (saved && group.some((m) => m.id === saved)) return saved;
+      for (const re of prefs) { const hit = group.find((m) => re.test(m.id)); if (hit) return hit.id; }
+      return group[0] ? group[0].id : '';
+    }
+
+    function populateModelSelect() {
+      const sel = $('modelSelect');
+      sel.innerHTML = '';
+      const mk = (label, models) => {
+        const og = document.createElement('optgroup');
+        og.label = label;
+        for (const m of models) {
+          const o = document.createElement('option');
+          o.value = m.id; o.textContent = m.id;
+          og.appendChild(o);
+        }
+        sel.appendChild(og);
+      };
+      mk('Chat models', state.groups.chat);
+      mk('Image models', state.groups.image);
+      if (!state.groups.chat.length && !state.groups.image.length) {
+        sel.innerHTML = '<option value="">No usable models found</option>';
+        return;
+      }
+      sel.value = state.mode === 'image' ? currentImageModel() : currentChatModel();
+    }
+
+    function currentChatModel() { return pickDefault(state.groups.chat, 'model.chat', CHAT_PREFS); }
+    function currentImageModel() { return pickDefault(state.groups.image, 'model.image', IMAGE_PREFS); }
+
+    async function loadModels(force = false, key = undefined) {
+      const cached = store.get('models');
+      if (cached && cached.data && !force) {
+        state.groups = classifyModels(cached.data);
+        populateModelSelect();
+        applyImageParamUI();
+        if (Date.now() - cached.ts < 24 * 3600 * 1000) return;
+        force = true; // stale cache: fall through to background refresh
+      }
+      $('refreshModelsBtn').classList.add('spinning');
+      try {
+        const res = await apiRequest('/v1/models', { key });
+        const j = await res.json();
+        const data = (j.data || []).map((m) => ({ id: m.id, created: m.created || 0, owned_by: m.owned_by || '' }));
+        store.set('models', { ts: Date.now(), data });
+        state.groups = classifyModels(data);
+        populateModelSelect();
+        applyImageParamUI();
+        renderSettings();
+        log('info', 'models.loaded', { total: data.length, chat: state.groups.chat.length, image: state.groups.image.length });
+      } finally {
+        $('refreshModelsBtn').classList.remove('spinning');
+      }
+    }
+
+    function onModelChange() {
+      const id = $('modelSelect').value;
+      if (!id) return;
+      const isImage = state.groups.image.some((m) => m.id === id);
+      if (isImage) {
+        store.set('model.image', id);
+        if (state.mode !== 'image') setMode('image');
+        applyImageParamUI();
+      } else {
+        store.set('model.chat', id);
+        if (state.mode !== 'chat') setMode('chat');
+      }
+    }
+
+    /* ================= Markdown rendering ================= */
+    let markedConfigured = false;
+    function mdReady() {
+      if (window.marked && window.DOMPurify) {
+        if (!markedConfigured) {
+          window.marked.setOptions({ gfm: true, breaks: true });
+          markedConfigured = true;
+          log('debug', 'markdown.libs_ready');
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function renderMarkdown(el, text, { streaming = false } = {}) {
+      if (mdReady()) {
+        let html;
+        try { html = window.marked.parse(text); }
+        catch (e) { el.textContent = text; return; }
+        el.innerHTML = window.DOMPurify.sanitize(html);
+        el.querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+        if (!streaming) enhanceCodeBlocks(el);
+      } else {
+        // cdnjs unavailable: readable plain-text fallback instead of a dead page
+        el.style.whiteSpace = 'pre-wrap';
+        el.textContent = text;
+      }
+    }
+
+    const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
+    function enhanceCodeBlocks(root) {
+      root.querySelectorAll('pre').forEach((pre) => {
+        if (pre.parentElement && pre.parentElement.classList.contains('code-block')) return;
+        const code = pre.querySelector('code');
+        const langMatch = code && /language-([\w+-]+)/.exec(code.className || '');
+        const wrap = document.createElement('div');
+        wrap.className = 'code-block';
+        const head = document.createElement('div');
+        head.className = 'code-block-head';
+        head.innerHTML = '<span>' + esc(langMatch ? langMatch[1] : 'code') + '</span>';
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.type = 'button';
+        btn.innerHTML = COPY_SVG + 'Copy';
+        btn.addEventListener('click', async () => {
+          const src = (code || pre).textContent;
+          try { await navigator.clipboard.writeText(src); }
+          catch {
+            const ta = document.createElement('textarea');
+            ta.value = src; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch {}
+            ta.remove();
+          }
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => { btn.innerHTML = COPY_SVG + 'Copy'; }, 1600);
+        });
+        head.appendChild(btn);
+        pre.replaceWith(wrap);
+        wrap.appendChild(head);
+        wrap.appendChild(pre);
+      });
+    }
+
+    /* ================= SSE reader ================= */
+    async function readSSE(res, onEvent) {
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      let dataLines = [];
+      const flush = () => {
+        if (!dataLines.length) return;
+        const data = dataLines.join('\n');
+        dataLines = [];
+        if (data === '[DONE]') return; // Responses API ends with response.completed; tolerate [DONE] anyway
+        try { onEvent(JSON.parse(data)); }
+        catch { log('warn', 'sse.unparseable_event', { snippet: data.slice(0, 200) }); }
+      };
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf('\n')) !== -1) {
+          let line = buf.slice(0, nl);
+          buf = buf.slice(nl + 1);
+          if (line.endsWith('\r')) line = line.slice(0, -1);
+          if (line === '') { flush(); continue; }
+          if (line.startsWith('data:')) dataLines.push(line.slice(5).replace(/^ /, ''));
+          // 'event:' lines are ignored — the JSON payload carries a matching .type
+        }
+      }
+      flush();
+    }
+
+    /* ================= Chat ================= */
+    function hideInline(el) { el.hidden = true; }
+    function showInline(el, msg) { el.textContent = msg; el.hidden = false; }
+
+    /* Follow the stream unless the user scrolls away; measured on scroll, not
+       after DOM growth (growth would immediately look like "scrolled away"). */
+    function chatNearBottom() {
+      const v = $('chatView');
+      return v.scrollHeight - v.scrollTop - v.clientHeight < 80;
+    }
+    function chatScrollToBottom() { const v = $('chatView'); v.scrollTop = v.scrollHeight; }
+
+    function addUserBubble(text, attachments) {
+      $('chatEmpty').hidden = true;
+      const msg = document.createElement('div');
+      msg.className = 'msg user';
+      if (attachments.length) {
+        const th = document.createElement('div');
+        th.className = 'msg-thumbs';
+        for (const a of attachments) {
+          const img = document.createElement('img');
+          img.src = a.dataUrl; img.alt = a.name || 'attached image';
+          th.appendChild(img);
+        }
+        msg.appendChild(th);
+      }
+      if (text) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        b.textContent = text;
+        msg.appendChild(b);
+      }
+      $('chatLog').appendChild(msg);
+    }
+
+    function addAssistantBubble(model) {
+      const msg = document.createElement('div');
+      msg.className = 'msg assistant';
+      const b = document.createElement('div');
+      b.className = 'bubble md';
+      b.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      meta.innerHTML = '<span>' + esc(model) + '</span>';
+      msg.appendChild(b);
+      msg.appendChild(meta);
+      $('chatLog').appendChild(msg);
+      chatScrollToBottom();
+      return { bubble: b, meta };
+    }
+
+    function usageText(u) {
+      if (!u) return '';
+      let s = (u.input_tokens ?? '?') + ' in · ' + (u.output_tokens ?? '?') + ' out · ' + (u.total_tokens ?? '?') + ' total tokens';
+      const r = u.output_tokens_details && u.output_tokens_details.reasoning_tokens;
+      if (r) s += ' (' + r + ' reasoning)';
+      return s;
+    }
+
+    function extractResponseText(resp) {
+      let out = '';
+      for (const item of resp.output || []) {
+        if (item.type !== 'message') continue;
+        for (const part of item.content || []) {
+          if (part.type === 'output_text') out += part.text || '';
+          else if (part.type === 'refusal') out += part.refusal || '';
+        }
+      }
+      return out;
+    }
+
+    async function sendChat() {
+      if (state.chat.abort) return;
+      const textarea = $('composerInput');
+      const text = textarea.value.trim();
+      const attachments = state.chat.attachments.slice();
+      if (!text && !attachments.length) return;
+      const model = $('modelSelect').value || currentChatModel();
+      if (!model) { toast('No chat model selected.', 'error'); return; }
+      hideInline($('chatError'));
+
+      let input;
+      if (attachments.length) {
+        const content = [];
+        if (text) content.push({ type: 'input_text', text });
+        for (const a of attachments) content.push({ type: 'input_image', image_url: a.dataUrl });
+        input = [{ role: 'user', content }];
+      } else {
+        input = text;
+      }
+      const body = { model, input, store: true, stream: true };
+      if (state.chat.prevId) body.previous_response_id = state.chat.prevId;
+
+      addUserBubble(text, attachments);
+      textarea.value = '';
+      autogrow(textarea);
+      state.chat.attachments = [];
+      renderChips($('chatChips'), state.chat.attachments, () => {});
+      const { bubble, meta } = addAssistantBubble(model);
+
+      const ctrl = new AbortController();
+      state.chat.abort = ctrl;
+      state.chat.follow = true;
+      setComposerBusy(true);
+      log('info', 'chat.send', { model, previous_response_id: body.previous_response_id || null, attachments: attachments.length });
+
+      let live = '';
+      let finalResp = null;
+      let failMsg = null;
+      let renderQueued = false;
+      let streamClosed = false; // once true, queued rAF renders must not clobber the final render
+      const scheduleRender = () => {
+        if (renderQueued || streamClosed) return;
+        renderQueued = true;
+        requestAnimationFrame(() => {
+          renderQueued = false;
+          if (streamClosed) return;
+          renderMarkdown(bubble, live, { streaming: true });
+          if (state.chat.follow) chatScrollToBottom();
+        });
+      };
+
+      try {
+        const res = await apiRequest('/v1/responses', { method: 'POST', json: body, signal: ctrl.signal });
+        await readSSE(res, (ev) => {
+          switch (ev.type) {
+            case 'response.created':
+              log('debug', 'chat.response_created', { id: ev.response && ev.response.id });
+              break;
+            case 'response.output_text.delta':
+            case 'response.refusal.delta':
+              live += ev.delta || '';
+              scheduleRender();
+              break;
+            case 'response.completed':
+            case 'response.incomplete':
+              finalResp = ev.response || null;
+              break;
+            case 'response.failed':
+              failMsg = (ev.response && ev.response.error && ev.response.error.message) || 'The response failed.';
+              break;
+            case 'error':
+              failMsg = ev.message || (ev.error && ev.error.message) || 'Stream error.';
+              break;
+          }
+        });
+
+        streamClosed = true;
+        if (failMsg) throw new ApiError(-2, failMsg);
+
+        const finalText = finalResp ? (extractResponseText(finalResp) || live) : live;
+        renderMarkdown(bubble, finalText || '(empty response)');
+        if (finalResp) {
+          state.chat.prevId = finalResp.id || state.chat.prevId;
+          state.chat.turns++;
+          const u = usageText(finalResp.usage);
+          if (u) meta.insertAdjacentHTML('beforeend', '<span>' + esc(u) + '</span>');
+          if (finalResp.status === 'incomplete') {
+            const why = (finalResp.incomplete_details && finalResp.incomplete_details.reason) || 'unknown reason';
+            meta.insertAdjacentHTML('beforeend', '<span class="warn">incomplete: ' + esc(why) + '</span>');
+          }
+          log('info', 'chat.completed', { id: finalResp.id, status: finalResp.status, usage: finalResp.usage || null });
+        } else {
+          meta.insertAdjacentHTML('beforeend', '<span class="warn">stream ended without completion</span>');
+          log('warn', 'chat.no_completed_event', {});
+        }
+      } catch (err) {
+        streamClosed = true;
+        if (err && err.name === 'AbortError') {
+          renderMarkdown(bubble, live || '_(stopped before any text arrived)_');
+          meta.insertAdjacentHTML('beforeend', '<span class="warn">stopped</span>');
+          log('info', 'chat.aborted', { received_chars: live.length });
+        } else {
+          if (live) renderMarkdown(bubble, live);
+          else bubble.innerHTML = '<span style="color:var(--danger)">✕ ' + esc(err.message || 'Request failed') + '</span>';
+          handleError(err, $('chatError'));
+        }
+      } finally {
+        state.chat.abort = null;
+        setComposerBusy(false);
+        if (state.chat.follow) chatScrollToBottom();
+      }
+    }
+
+    function setComposerBusy(busy) {
+      $('sendBtn').hidden = busy;
+      $('stopBtn').hidden = !busy;
+      $('composerInput').disabled = false;
+    }
+
+    function newChat() {
+      state.chat.prevId = null;
+      state.chat.turns = 0;
+      state.chat.attachments = [];
+      $('chatLog').innerHTML = '';
+      renderChips($('chatChips'), state.chat.attachments, () => {});
+      $('chatEmpty').hidden = false;
+      hideInline($('chatError'));
+      log('info', 'chat.new', {});
+      toast('New chat — server-side history chain reset.', 'ok', 2500);
+    }
+
+    /* ================= Attachments (shared) ================= */
+    const CHAT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+    const EDIT_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('Could not read file'));
+        r.readAsDataURL(file);
+      });
+    }
+
+    function renderChips(container, list, onRemove) {
+      container.innerHTML = '';
+      list.forEach((item, i) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        const img = document.createElement('img');
+        img.src = item.previewUrl || item.dataUrl;
+        img.alt = item.name || 'attachment';
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Remove attachment');
+        x.textContent = '×';
+        x.addEventListener('click', () => {
+          if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+          list.splice(i, 1);
+          renderChips(container, list, onRemove);
+          onRemove();
+        });
+        chip.appendChild(img);
+        chip.appendChild(x);
+        container.appendChild(chip);
+      });
+    }
+
+    async function intakeFiles(files, mode) {
+      const okTypes = mode === 'chat' ? CHAT_TYPES : EDIT_TYPES;
+      const maxMB = mode === 'chat' ? 20 : 50;
+      for (const f of files) {
+        if (!okTypes.includes(f.type)) {
+          toast('"' + (f.name || f.type || 'file') + '" isn\'t supported. Attach ' +
+            (mode === 'chat' ? 'PNG, JPEG, WEBP, or GIF' : 'PNG, JPEG, or WEBP') + ' images.', 'error');
+          log('warn', 'attach.rejected_type', { mode, type: f.type, name: f.name });
+          continue;
+        }
+        if (f.size > maxMB * 1024 * 1024) {
+          toast('"' + (f.name || 'image') + '" is too large (' + fmtBytes(f.size) + '). Limit is ' + maxMB + ' MB.', 'error');
+          log('warn', 'attach.rejected_size', { mode, size: f.size });
+          continue;
+        }
+        if (mode === 'chat') {
+          try {
+            const dataUrl = await fileToDataUrl(f);
+            state.chat.attachments.push({ name: f.name, dataUrl });
+          } catch (e) { toast('Could not read "' + (f.name || 'image') + '".', 'error'); continue; }
+        } else {
+          if (state.image.refs.length >= 16) { toast('Maximum of 16 reference images.', 'error'); break; }
+          state.image.refs.push({ name: f.name, file: f, previewUrl: URL.createObjectURL(f) });
+        }
+        log('info', 'attach.added', { mode, name: f.name, size: f.size, type: f.type });
+      }
+      renderChips($('chatChips'), state.chat.attachments, () => {});
+      renderChips($('imgRefChips'), state.image.refs, () => {});
+    }
+
+    /* ================= Image mode ================= */
+    function imageFamily(id) {
+      if (/^dall-e-3/.test(id)) return 'dalle3';
+      if (/^dall-e-2/.test(id)) return 'dalle2';
+      return 'gptimage';
+    }
+
+    const FAMILY_UI = {
+      gptimage: {
+        sizes: ['auto', '1024x1024', '1536x1024', '1024x1536'],
+        qualities: ['auto', 'low', 'medium', 'high'],
+        maxN: 10, edits: true, advanced: true, sendResponseFormat: false,
+      },
+      dalle3: {
+        sizes: ['1024x1024', '1792x1024', '1024x1792'],
+        qualities: ['standard', 'hd'],
+        maxN: 1, edits: false, advanced: false, sendResponseFormat: true,
+      },
+      dalle2: {
+        sizes: ['1024x1024', '512x512', '256x256'],
+        qualities: [],
+        maxN: 10, edits: true, advanced: false, sendResponseFormat: true,
+      },
+    };
+
+    function applyImageParamUI() {
+      const model = currentImageModel();
+      const fam = FAMILY_UI[imageFamily(model)];
+      const fill = (sel, values) => {
+        const prev = sel.value;
+        sel.innerHTML = '';
+        for (const v of values) {
+          const o = document.createElement('option');
+          o.value = v; o.textContent = v;
+          sel.appendChild(o);
+        }
+        if (values.includes(prev)) sel.value = prev;
+        sel.disabled = !values.length;
+        sel.closest('label').style.display = values.length ? '' : 'none';
+      };
+      fill($('imgSize'), fam.sizes);
+      fill($('imgQuality'), fam.qualities);
+      const n = $('imgN');
+      n.max = String(fam.maxN);
+      if (+n.value > fam.maxN) n.value = String(fam.maxN);
+      n.disabled = fam.maxN === 1;
+      $('imgAdvanced').style.display = fam.advanced ? '' : 'none';
+    }
+
+    function b64ToBlob(b64, mime) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function downloadName(i, ext) {
+      const d = new Date();
+      const p = (x) => String(x).padStart(2, '0');
+      return 'openai-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' +
+        p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' + (i + 1) + '.' + ext;
+    }
+
+    let imgTimer = null;
+    function setImageBusy(busy) {
+      state.image.busy = busy;
+      $('imgGenerateBtn').disabled = busy;
+      const status = $('imgStatus');
+      clearInterval(imgTimer);
+      if (busy) {
+        const t0 = Date.now();
+        status.innerHTML = '<span class="spinner"></span> Generating… <span id="imgElapsed">0s</span>';
+        imgTimer = setInterval(() => {
+          const el = $('imgElapsed');
+          if (el) el.textContent = Math.round((Date.now() - t0) / 1000) + 's (high quality can take a minute+)';
+        }, 1000);
+      } else {
+        status.textContent = '';
+      }
+    }
+
+    async function generateImages(ev) {
+      ev.preventDefault();
+      if (state.image.busy) return;
+      const prompt = $('imgPrompt').value.trim();
+      if (!prompt) { showInline($('imageError'), 'Enter a prompt first.'); return; }
+      const model = $('modelSelect').value || currentImageModel();
+      if (!model || !state.groups.image.some((m) => m.id === model)) {
+        showInline($('imageError'), 'No image model selected — pick one from the model menu.');
+        return;
+      }
+      const famKey = imageFamily(model);
+      const fam = FAMILY_UI[famKey];
+      const refs = state.image.refs;
+      hideInline($('imageError'));
+
+      if (refs.length && !fam.edits) {
+        showInline($('imageError'), model + ' does not support image edits — remove the reference images or switch to a gpt-image model.');
+        return;
+      }
+
+      const size = $('imgSize').value;
+      const quality = $('imgQuality').value;
+      const n = Math.max(1, Math.min(fam.maxN, +$('imgN').value || 1));
+      const format = fam.advanced ? $('imgFormat').value : 'auto';
+      const background = fam.advanced ? $('imgBackground').value : 'auto';
+      const compression = fam.advanced ? $('imgCompression').value : '';
+
+      setImageBusy(true);
+      try {
+        let res;
+        if (refs.length) {
+          // Image edits: multipart form data (browser sets the boundary)
+          const fd = new FormData();
+          fd.append('model', model);
+          fd.append('prompt', prompt);
+          if (famKey === 'dalle2') {
+            if (refs.length > 1) toast('dall-e-2 edits accept a single image — using the first one.', 'info');
+            fd.append('image', refs[0].file, refs[0].name || 'image.png');
+          } else {
+            for (const r of refs) fd.append('image[]', r.file, r.name || 'image.png');
+          }
+          if (n > 1) fd.append('n', String(n));
+          if (size && size !== 'auto') fd.append('size', size);
+          if (quality && quality !== 'auto') fd.append('quality', quality);
+          if (fam.advanced && background !== 'auto') fd.append('background', background);
+          if (fam.advanced && format !== 'auto') fd.append('output_format', format);
+          if (fam.sendResponseFormat) fd.append('response_format', 'b64_json');
+          res = await apiRequest('/v1/images/edits', { method: 'POST', form: fd });
+        } else {
+          const body = { model, prompt };
+          if (n > 1) body.n = n;
+          if (size && size !== 'auto') body.size = size;
+          if (quality && quality !== 'auto') body.quality = quality;
+          if (fam.advanced && background !== 'auto') body.background = background;
+          if (fam.advanced && format !== 'auto') body.output_format = format;
+          if (fam.advanced && compression !== '' && (format === 'jpeg' || format === 'webp')) {
+            body.output_compression = Math.max(0, Math.min(100, +compression));
+          }
+          // gpt-image models always return b64_json and reject response_format
+          if (fam.sendResponseFormat) body.response_format = 'b64_json';
+          res = await apiRequest('/v1/images/generations', { method: 'POST', json: body });
+        }
+        const j = await res.json();
+        renderImageBatch(j, { prompt, model, size, quality, edited: refs.length > 0, format });
+        log('info', 'image.done', { model, count: (j.data || []).length, edited: refs.length > 0, usage: j.usage || null });
+      } catch (err) {
+        handleError(err, $('imageError'));
+      } finally {
+        setImageBusy(false);
+      }
+    }
+
+    function renderImageBatch(resp, meta) {
+      const items = resp.data || [];
+      if (!items.length) { showInline($('imageError'), 'The API returned no images.'); return; }
+      $('imageEmpty').hidden = true;
+
+      const batch = document.createElement('div');
+      batch.className = 'batch';
+      const head = document.createElement('div');
+      head.className = 'batch-head';
+      const bits = [meta.model, meta.edited ? 'edit' : 'generation',
+        meta.size !== 'auto' ? meta.size : null, meta.quality !== 'auto' ? meta.quality : null,
+        new Date().toLocaleTimeString()].filter(Boolean);
+      let headText = bits.join(' · ') + ' — “' + meta.prompt.slice(0, 140) + (meta.prompt.length > 140 ? '…' : '') + '”';
+      if (resp.usage && resp.usage.total_tokens) headText += ' · ' + resp.usage.total_tokens + ' tokens';
+      head.textContent = headText;
+      batch.appendChild(head);
+
+      const grid = document.createElement('div');
+      grid.className = 'img-grid';
+      const ext = meta.format && meta.format !== 'auto' ? meta.format : 'png';
+      const DL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
+
+      items.forEach((d, i) => {
+        const card = document.createElement('div');
+        card.className = 'img-card';
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.alt = meta.prompt.slice(0, 80);
+        let href;
+        if (d.b64_json) {
+          const mime = ext === 'jpeg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : 'image/png';
+          href = URL.createObjectURL(b64ToBlob(d.b64_json, mime));
+        } else if (d.url) {
+          href = d.url; // dall-e URL responses (expire after ~1h)
+        }
+        img.src = href || '';
+        card.appendChild(img);
+
+        const bar = document.createElement('div');
+        bar.className = 'img-card-bar';
+        const cap = document.createElement('span');
+        cap.className = 'cap';
+        cap.textContent = d.revised_prompt ? d.revised_prompt : '#' + (i + 1);
+        if (d.revised_prompt) cap.title = d.revised_prompt;
+        const a = document.createElement('a');
+        a.className = 'dl-btn';
+        a.href = href || '#';
+        a.download = downloadName(i, ext);
+        if (d.url && !d.b64_json) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        a.innerHTML = DL_SVG + 'Save';
+        bar.appendChild(cap);
+        bar.appendChild(a);
+        card.appendChild(bar);
+        grid.appendChild(card);
+      });
+      batch.appendChild(grid);
+      $('imageResults').prepend(batch);
+      $('imageView').scrollTop = 0;
+    }
+
+    /* ================= Settings & setup ================= */
+    function renderSettings() {
+      const key = getKey();
+      $('settingsKeyMask').textContent = key ? maskKey(key) : 'no key stored';
+      const cached = store.get('models');
+      $('settingsModelsInfo').textContent = cached
+        ? cached.data.length + ' models cached, refreshed ' + new Date(cached.ts).toLocaleString()
+        : 'No cached model list yet.';
+    }
+
+    function showSetup(message) {
+      $('app').hidden = true;
+      $('setup').hidden = false;
+      $('keyInput').value = '';
+      $('keyCancelBtn').hidden = !getKey();
+      if (message) showInline($('setupError'), message);
+      else hideInline($('setupError'));
+      try { $('settingsDialog').close(); } catch {}
+      log('info', 'ui.setup_shown', { reason: message ? 'error_or_replace' : 'first_run' });
+    }
+
+    function showApp() {
+      $('setup').hidden = true;
+      $('app').hidden = false;
+      setMode(store.get('mode') || 'chat');
+    }
+
+    async function saveKey() {
+      const key = $('keyInput').value.trim();
+      if (!key || key.length < 20) {
+        showInline($('setupError'), 'That doesn\'t look like an OpenAI API key (too short).');
+        return;
+      }
+      $('keySaveBtn').disabled = true;
+      $('setupStatus').innerHTML = '<span class="spinner"></span> Validating key…';
+      try {
+        await loadModels(true, key); // validates the key and fills the model cache in one call
+        setKey(key);
+        renderSettings();
+        hideInline($('setupError'));
+        hideInline($('chatError'));
+        hideInline($('imageError'));
+        showApp();
+        toast('Connected — ' + state.groups.chat.length + ' chat and ' + state.groups.image.length + ' image models available.', 'ok');
+        log('info', 'key.saved', { masked: maskKey(key) });
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          showInline($('setupError'), 'OpenAI rejected this key (401): ' + err.message);
+        } else {
+          showInline($('setupError'), err.message || 'Could not validate the key.');
+        }
+        log('error', 'key.validation_failed', { status: err.status || null, message: err.message });
+      } finally {
+        $('keySaveBtn').disabled = false;
+        $('setupStatus').textContent = '';
+      }
+    }
+
+    /* ================= Mode & layout ================= */
+    function setMode(mode) {
+      state.mode = mode;
+      store.set('mode', mode);
+      $('app').dataset.mode = mode;
+      $('tabChat').setAttribute('aria-selected', String(mode === 'chat'));
+      $('tabImages').setAttribute('aria-selected', String(mode === 'image'));
+      const sel = $('modelSelect');
+      const want = mode === 'image' ? currentImageModel() : currentChatModel();
+      if (want) sel.value = want;
+      if (mode === 'image') applyImageParamUI();
+      log('debug', 'ui.mode', { mode });
+    }
+
+    function autogrow(ta) {
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 170) + 'px';
+    }
+
+    /* ================= Wiring ================= */
+    function wire() {
+      $('keySaveBtn').addEventListener('click', saveKey);
+      $('keyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveKey(); });
+      $('keyShowBtn').addEventListener('click', () => {
+        const inp = $('keyInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+      $('keyCancelBtn').addEventListener('click', () => { if (getKey()) showApp(); });
+
+      $('chatView').addEventListener('scroll', () => { state.chat.follow = chatNearBottom(); }, { passive: true });
+
+      $('tabChat').addEventListener('click', () => setMode('chat'));
+      $('tabImages').addEventListener('click', () => setMode('image'));
+      $('modelSelect').addEventListener('change', onModelChange);
+      $('refreshModelsBtn').addEventListener('click', () =>
+        loadModels(true).then(() => toast('Model list refreshed.', 'ok', 2500)).catch((e) => handleError(e)));
+      $('newChatBtn').addEventListener('click', newChat);
+
+      $('settingsBtn').addEventListener('click', () => { renderSettings(); $('settingsDialog').showModal(); });
+      $('settingsCloseBtn').addEventListener('click', () => $('settingsDialog').close());
+      $('settingsDialog').addEventListener('click', (e) => { if (e.target === $('settingsDialog')) $('settingsDialog').close(); });
+      $('replaceKeyBtn').addEventListener('click', () => showSetup('Paste the new API key. The old one stays until you save a new key.'));
+      $('clearKeyBtn').addEventListener('click', () => {
+        if (!confirm('Remove the stored API key from this browser?')) return;
+        store.del('key');
+        log('info', 'key.cleared', {});
+        showSetup();
+      });
+      $('settingsRefreshBtn').addEventListener('click', () =>
+        loadModels(true).then(() => { renderSettings(); toast('Model list refreshed.', 'ok', 2500); }).catch((e) => handleError(e)));
+
+      const composer = $('composerInput');
+      composer.addEventListener('input', () => autogrow(composer));
+      composer.addEventListener('keydown', (e) => {
+        const touch = window.matchMedia('(hover: none)').matches;
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !touch) {
+          e.preventDefault();
+          sendChat();
+        }
+      });
+      $('sendBtn').addEventListener('click', sendChat);
+      $('stopBtn').addEventListener('click', () => { if (state.chat.abort) state.chat.abort.abort(); });
+
+      $('chatAttachBtn').addEventListener('click', () => $('filePickChat').click());
+      $('filePickChat').addEventListener('change', (e) => { intakeFiles([...e.target.files], 'chat'); e.target.value = ''; });
+      $('imgAttachBtn').addEventListener('click', () => $('filePickImage').click());
+      $('filePickImage').addEventListener('change', (e) => { intakeFiles([...e.target.files], 'image'); e.target.value = ''; });
+
+      document.addEventListener('paste', (e) => {
+        if (!$('setup').hidden || $('settingsDialog').open) return;
+        const files = [...(e.clipboardData ? e.clipboardData.items : [])]
+          .filter((it) => it.kind === 'file')
+          .map((it) => it.getAsFile())
+          .filter(Boolean);
+        if (!files.length) return;
+        const hasText = [...(e.clipboardData ? e.clipboardData.items : [])].some((it) => it.kind === 'string');
+        if (!hasText) e.preventDefault();
+        intakeFiles(files, state.mode === 'image' ? 'image' : 'chat');
+      });
+      $('app').addEventListener('dragover', (e) => e.preventDefault());
+      $('app').addEventListener('drop', (e) => {
+        e.preventDefault();
+        const files = [...(e.dataTransfer ? e.dataTransfer.files : [])];
+        if (files.length) intakeFiles(files, state.mode === 'image' ? 'image' : 'chat');
+      });
+
+      $('imageForm').addEventListener('submit', generateImages);
+
+      $('debugToggleBtn').addEventListener('click', () => {
+        const p = $('debugPanel');
+        p.hidden = !p.hidden;
+        if (!p.hidden) renderDebugPanel();
+      });
+      $('debugCloseBtn').addEventListener('click', () => { $('debugPanel').hidden = true; });
+      $('debugClearBtn').addEventListener('click', () => { LOGS.length = 0; renderDebugPanel(); });
+      $('debugCopyBtn').addEventListener('click', async () => {
+        const text = LOGS.map((l) => JSON.stringify(l)).join('\n');
+        try { await navigator.clipboard.writeText(text); toast('Debug log copied.', 'ok', 2000); }
+        catch { toast('Clipboard unavailable — select and copy manually.', 'error'); }
+      });
+    }
+
+    /* ================= Boot ================= */
+    function boot() {
+      wire();
+      log('info', 'app.boot', {
+        hasKey: !!getKey(),
+        libs: { marked: !!window.marked, dompurify: !!window.DOMPurify },
+        ua: navigator.userAgent.slice(0, 80),
+      });
+      if (!getKey()) {
+        showSetup();
+      } else {
+        showApp();
+        renderSettings();
+        loadModels(false).catch((e) => handleError(e));
+      }
+      // test/inspection hook; never contains the raw key (logs are redacted at write time)
+      window.__oai = { logs: LOGS, state };
+    }
+
+    boot();
+  </script>
+</body>
+</html>
