@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>RFC: Token-Anchored Transferable Licenses (T-ATL) | Kyle Kirbatski</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #101828;
+      --muted: #475467;
+      --accent: #1d4ed8;
+      --border: #e4e7ec;
+      --code-bg: #f1f5f9;
+      --code-border: #e2e8f0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --card: #111927;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #60a5fa;
+        --border: #1f2937;
+        --code-bg: #0f172a;
+        --code-border: #1e293b;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.15), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    main {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    nav {
+      margin-bottom: 2rem;
+    }
+
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
+    .rfc-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .rfc-meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.25rem 1.5rem;
+      font-size: 0.875rem;
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      color: var(--muted);
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+
+    .rfc-meta dt { font-weight: 600; color: var(--text); }
+    .rfc-meta dd { margin: 0; }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      line-height: 1.3;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.85rem;
+    }
+
+    p { line-height: 1.7; margin: 0.75rem 0; }
+
+    ul, ol {
+      padding-left: 1.5rem;
+      line-height: 1.7;
+    }
+
+    li { margin: 0.3rem 0; }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    a:hover, a:focus-visible { text-decoration: underline; }
+
+    code {
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      font-size: 0.875em;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 4px;
+      padding: 0.1em 0.35em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+      display: block;
+    }
+
+    th, td {
+      padding: 0.55rem 0.9rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--code-bg);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(0,0,0,0.015);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    }
+
+    .keyword {
+      font-weight: 700;
+      font-variant: small-caps;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    .toc {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem 1rem 1.5rem;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .toc-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .toc li { margin: 0.2rem 0; }
+
+    .appendix-header {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="../">&larr; RFCs</a></nav>
+
+    <div class="rfc-header">
+      <dl class="rfc-meta">
+        <dt>Status</dt>     <dd>Draft / Informational</dd>
+        <dt>Category</dt>   <dd>Experimental</dd>
+        <dt>Version</dt>    <dd>0.1</dd>
+        <dt>Date</dt>       <dd>July 2026</dd>
+        <dt>Scope</dt>      <dd>Digital-only console game distribution</dd>
+      </dl>
+      <h1>RFC: Token-Anchored Transferable Licenses (T-ATL)</h1>
+    </div>
+
+    <nav class="toc">
+      <div class="toc-title">Contents</div>
+      <ol>
+        <li><a href="#abstract">Abstract</a></li>
+        <li><a href="#s1">Requirements Language</a></li>
+        <li><a href="#s2">Motivation and Design Goals</a></li>
+        <li><a href="#s3">Terminology</a></li>
+        <li><a href="#s4">Architecture Overview</a></li>
+        <li><a href="#s5">The Anchor</a></li>
+        <li><a href="#s6">Title License Record (TLR)</a></li>
+        <li><a href="#s7">Playback Protocol</a></li>
+        <li><a href="#s8">Transfer Protocols</a></li>
+        <li><a href="#s9">Loss and Recovery</a></li>
+        <li><a href="#s10">Issuance Profiles</a></li>
+        <li><a href="#s11">Escrow</a></li>
+        <li><a href="#s12">Security Considerations</a></li>
+        <li><a href="#s13">Privacy Considerations</a></li>
+        <li><a href="#s14">Conformance Summary</a></li>
+        <li><a href="#s15">Comparison of Profiles</a></li>
+        <li><a href="#s16">Acknowledgments</a></li>
+        <li><a href="#appendix-a">Appendix A: Lifecycle Summary</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="abstract">Abstract</h2>
+    <p>This document specifies Token-Anchored Transferable Licenses (T-ATL), a licensing architecture for digital-only console games in which license custody resides in a user-held hardware token ("Anchor") rather than in a platform account or console-internal storage. The architecture is designed so that playback, backup, and license transfer require no ongoing network dependency on any issuer, platform, or manufacturer, while preserving hardware-enforced possession semantics that prevent unrestricted duplication of licenses.</p>
+    <p>Two deployment profiles are specified:</p>
+    <ul>
+      <li><strong>Profile S (Self-Issued):</strong> a single manufacturer acts as issuer and trust root for its own platform.</li>
+      <li><strong>Profile C (Consortium-Issued):</strong> one or more independent multi-party bodies act as issuers and trust roots across manufacturers.</li>
+    </ul>
+    <p>Profile S is a strict subset of Profile C's trust architecture. Implementations <span class="keyword">may</span> begin with Profile S and migrate to Profile C without changes to token hardware or the license format.</p>
+
+    <hr>
+
+    <h2 id="s1">1. Requirements Language</h2>
+    <p>The key words <span class="keyword">must</span>, <span class="keyword">must not</span>, <span class="keyword">required</span>, <span class="keyword">shall</span>, <span class="keyword">shall not</span>, <span class="keyword">should</span>, <span class="keyword">should not</span>, <span class="keyword">recommended</span>, <span class="keyword">may</span>, and <span class="keyword">optional</span> in this document are to be interpreted as described in RFC 2119.</p>
+
+    <hr>
+
+    <h2 id="s2">2. Motivation and Design Goals</h2>
+
+    <h3>2.1 Problem Statement</h3>
+    <p>Current digital distribution binds game licenses to platform accounts validated by issuer-operated servers. This creates three failure modes with no analog in physical media:</p>
+    <ol>
+      <li>License playback ceases when validation servers are discontinued.</li>
+      <li>Licenses cannot be transferred between users or, in many cases, between consoles.</li>
+      <li>Licenses are extinguished entirely if the issuing entity ceases operations.</li>
+    </ol>
+    <p>Physical media avoided all three by making the medium itself the license. T-ATL reproduces that property in a digital-only distribution model by relocating license custody into a physical token that the user, not the platform, holds.</p>
+
+    <h3>2.2 Design Goals</h3>
+    <ul>
+      <li><strong>G1 (Offline playback):</strong> Playing a licensed title <span class="keyword">must not</span> require network connectivity or the continued existence of any issuer, publisher, or manufacturer.</li>
+      <li><strong>G2 (Offline transfer):</strong> Transferring a license between tokens <span class="keyword">must not</span> require network connectivity or issuer participation.</li>
+      <li><strong>G3 (Possession semantics):</strong> Exactly one token <span class="keyword">shall</span> hold a given license instance at any time. Duplication of a license <span class="keyword">must</span> require defeating hardware tamper resistance, not merely copying data.</li>
+      <li><strong>G4 (Data/license separation):</strong> Game content <span class="keyword">must</span> be freely copyable and mirrorable. All enforcement <span class="keyword">shall</span> reside in license custody, never in content scarcity.</li>
+      <li><strong>G5 (Graceful degradation):</strong> Issuer shutdown <span class="keyword">shall</span> remove only issuance-time services (new sales, token certification, loss recovery). It <span class="keyword">must not</span> affect playback, backup, or transfer of existing licenses.</li>
+    </ul>
+
+    <h3>2.3 Non-Goals</h3>
+    <ul>
+      <li>Cross-manufacturer playback is <span class="keyword">optional</span>, not required. Physical media never provided it; Profile S does not provide it; Profile C <span class="keyword">may</span>.</li>
+      <li>Prevention of output capture (screen/HDMI recording) is out of scope.</li>
+      <li>Streaming and subscription models are out of scope; T-ATL addresses purchased licenses only.</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="s3">3. Terminology</h2>
+    <p><strong>Anchor.</strong> A user-held hardware token containing a Secure Element. The unit of license custody.</p>
+    <p><strong>Secure Element (SE).</strong> Tamper-resistant hardware within the Anchor that performs cryptographic operations without exporting private key material.</p>
+    <p><strong>PUF (Physically Unclonable Function).</strong> A mechanism deriving a device-unique key from uncontrollable physical manufacturing variance, rather than from stored key material. See §5.1.</p>
+    <p><strong>Token Identity.</strong> The Anchor's keypair. The private half is PUF-derived and never exported; the public half identifies the Anchor.</p>
+    <p><strong>Issuer.</strong> The entity that certifies Anchors and signs license grants. In Profile S, the platform manufacturer. In Profile C, an independent consortium.</p>
+    <p><strong>Trust Root.</strong> The Issuer keypair whose public half is embedded in console firmware. All certificate chains terminate here.</p>
+    <p><strong>Device Certificate.</strong> Issuer signature over an Anchor's public key, asserting the Anchor was legitimately manufactured. Stored in the Anchor's non-secret storage.</p>
+    <p><strong>Title Key.</strong> Symmetric key encrypting a title's game package. Generated per-title by the publisher.</p>
+    <p><strong>TLR (Title License Record).</strong> A signed data object binding a title to a Token Identity, containing the wrapped Title Key. Freely copyable; inert without the bound private key. See §6.</p>
+    <p><strong>Game Package.</strong> Encrypted, signed game content. Freely distributable and mirrorable per G4.</p>
+    <p><strong>Atomic Move.</strong> The hardware-enforced protocol for relocating a TLR between two Anchors. See §8.</p>
+    <p><strong>Checkpoint Blob.</strong> An encrypted recovery artifact enabling one-time license reissue after Anchor loss. See §9.</p>
+    <p><strong>NOS Anchor.</strong> New-Old-Stock: a pre-provisioned Anchor (blank or title-preloaded) manufactured before issuer shutdown and sold from existing inventory afterward.</p>
+
+    <hr>
+
+    <h2 id="s4">4. Architecture Overview</h2>
+    <pre>+------------------+       +---------------------+
+|     Issuer       |       |     Publisher       |
+| (Profile S or C) |       |                     |
+|  - Trust Root    |       |  - Title Keys       |
+|  - Device Certs  |       |  - Signs TLRs       |
+|  - Recovery Ledger|      |  - Game Packages    |
++--------+---------+       +----------+----------+
+         | certifies                  | issues TLR at purchase
+         v                            v
++------------------+       +---------------------+
+|     Anchor       |&lt;-----&gt;|      Console        |
+|  - PUF keypair   |  local|  - Trust Root pubkey|
+|  - Device Cert   |  link |  - Runs games       |
+|  - TLRs          |       |  - Holds no secrets |
++------------------+       +---------------------+
+                                      ^
+                                      | freely mirrored
+                           +----------+----------+
+                           |   Game Packages     |
+                           | (CDN, backups, any  |
+                           |  distribution)      |
+                           +---------------------+</pre>
+    <p>Purchase-time operations (top half) require live issuer and publisher services. Play-time and transfer-time operations (bottom half) require nothing outside the local link between Anchor and console. This partition is the mechanism by which G1, G2, and G5 are satisfied.</p>
+
+    <hr>
+
+    <h2 id="s5">5. The Anchor</h2>
+
+    <h3>5.1 Identity Generation</h3>
+    <ul>
+      <li>The Anchor's private key <span class="keyword">must</span> be derived at first power-on from a PUF within the SE, via a fuzzy extractor with public helper data.</li>
+      <li>The private key <span class="keyword">must not</span> be stored as static data in any memory, <span class="keyword">must not</span> be exportable through any interface, and <span class="keyword">must not</span> be known to or injectable by the manufacturing line.</li>
+      <li>Rationale: eliminating provisioned key material eliminates the class of compromise in which theft of a factory master key permits unlimited counterfeit token minting. No such key exists to steal.</li>
+      <li>Implementations <span class="keyword">should</span> use PUF constructions resistant to machine-learning modeling attacks (e.g., nonlinear/composed constructions rather than plain arbiter PUFs) and <span class="keyword">should</span> limit exposed challenge-response pairs. PUF-based identity <span class="keyword">should</span> be combined with, not substituted for, conventional tamper detection (mesh sensors, voltage/clock glitch detection).</li>
+    </ul>
+
+    <h3>5.2 Certification</h3>
+    <ol>
+      <li>At provisioning, the Anchor derives its keypair and signs an Issuer-supplied nonce.</li>
+      <li>The Issuer verifies the signature and issues a Device Certificate over the Anchor's public key.</li>
+      <li>The Device Certificate is written to the Anchor's non-secret storage. It is public data; its confidentiality is not a security property.</li>
+    </ol>
+    <p>The Issuer never receives, and cannot reconstruct, the Anchor's private key.</p>
+
+    <h3>5.3 Storage Layout</h3>
+    <table>
+      <thead>
+        <tr><th>Region</th><th>Contents</th><th>Protection</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>SE-internal</td><td>PUF response path, private-key derivation, monotonic counters, one-way fuses</td><td>Tamper-resistant; no export interface</td></tr>
+        <tr><td>Non-secret storage</td><td>Device Certificate, TLRs, helper data</td><td>None required; freely readable and copyable</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.4 Granularity</h3>
+    <p>An Anchor <span class="keyword">may</span> hold any number of TLRs. Deployments <span class="keyword">may</span> offer:</p>
+    <ul>
+      <li><strong>Library Anchors:</strong> one token, many titles. Convenient; concentrates loss risk.</li>
+      <li><strong>Per-title Anchors:</strong> one token per title, including retail pre-provisioned units ("preloaded Anchors") sold with the TLR already bound at the factory to that unit's Token Identity. Distributes loss risk; recreates disc-like retail and NOS dynamics (§10.3).</li>
+      <li><strong>DLC Anchors:</strong> per-item tokens for downloadable content, with identical semantics to title Anchors.</li>
+    </ul>
+    <p>The protocol is identical in all cases; granularity is a packaging decision.</p>
+
+    <hr>
+
+    <h2 id="s6">6. Title License Record (TLR)</h2>
+    <pre>TLR {
+  license_id        : unique identifier for this license instance
+  title_id          : identifies the Game Package
+  owner_pubkey      : Token Identity public key of the holding Anchor
+  wrapped_title_key : Title Key encrypted to owner_pubkey
+  terms             : rights grant (play, transfer, region, etc.)
+  issuer_chain      : publisher signature, chaining to Trust Root
+  status            : active | in_transit | consumed
+  transfer_history  : ordered signatures of successive holders (OPTIONAL)
+}</pre>
+    <ul>
+      <li>TLRs are ordinary data. They <span class="keyword">may</span> be copied, backed up, and stored anywhere without restriction. A TLR copy is not a license copy: exercising the TLR requires a live proof of possession of <code>owner_pubkey</code>'s private half (§7).</li>
+      <li><code>wrapped_title_key</code> <span class="keyword">must</span> be rewrapped to the destination key during any transfer (§8); a TLR is cryptographically bound to exactly one Token Identity at a time.</li>
+      <li>Publishers <span class="keyword">must</span> sign TLRs under a certificate chaining to the Trust Root, allowing consoles to validate issuance offline.</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="s7">7. Playback Protocol</h2>
+    <p>Preconditions: console firmware contains the Trust Root public key; the Game Package and TLR are present on the console; the Anchor is connected via local link (contact, NFC, or wired).</p>
+    <ol>
+      <li><strong>Certificate validation.</strong> Console verifies the Anchor's Device Certificate against the Trust Root. Offline; no revocation lookup is performed at play time (see §12.4).</li>
+      <li><strong>Session establishment.</strong> Console and Anchor perform mutual authentication and derive an ephemeral session key (e.g., ECDHE bound to both parties' identity keys). All subsequent link traffic in this session <span class="keyword">must</span> be encrypted and integrity-protected under this key. This defeats passive interception of the link.</li>
+      <li><strong>Proof of possession.</strong> Console generates a fresh random challenge. The Anchor signs it with its private key. Console verifies against the Device Certificate's public key. Challenges <span class="keyword">must</span> be single-use; responses are not replayable across sessions.</li>
+      <li><strong>TLR validation.</strong> Console verifies the TLR's issuer chain to the Trust Root and confirms <code>owner_pubkey</code> matches the authenticated Anchor, and <code>status = active</code>.</li>
+      <li><strong>Title Key release.</strong> Console sends <code>wrapped_title_key</code> to the Anchor over the session channel. The SE unwraps it internally and returns the plaintext Title Key over the session channel.</li>
+      <li><strong>Bulk decryption.</strong> Console decrypts the Game Package using the Title Key and executes the title.</li>
+    </ol>
+    <p>Steps 1–6 involve no network operation. The Title Key exists in console memory for the session; protection of console runtime memory is the console's responsibility and is an acknowledged residual exposure (§12.2).</p>
+
+    <hr>
+
+    <h2 id="s8">8. Transfer Protocols</h2>
+
+    <h3>8.1 Whole-Token Transfer</h3>
+    <p>Physical handover of the Anchor transfers all TLRs it holds. No protocol operation is required. This is the normative fast path, equivalent to handing over a disc.</p>
+
+    <h3>8.2 Atomic Move (Single-TLR Transfer Between Anchors)</h3>
+    <p>Relocates one TLR from source Anchor A to destination Anchor B over a local link, with no third party.</p>
+    <ol>
+      <li>A and B mutually authenticate (Device Certificates + proof of possession) and establish a session channel.</li>
+      <li>A sets the TLR <code>status = in_transit</code> and records B's public key and a fresh transfer nonce. This state <span class="keyword">must</span> persist across power loss.</li>
+      <li>A rewraps the Title Key to B's public key inside its SE and transmits the rewrapped TLR to B.</li>
+      <li>B validates the TLR chain, imports it as <code>status = active</code>, and returns a signed receipt over the transfer nonce.</li>
+      <li>On receipt verification, A irreversibly consumes its instance: implementations <span class="keyword">must</span> use one-way physical state (fuse or equivalent) or a strictly monotonic counter binding, such that no power event or storage restore can revert the license to <code>active</code>.</li>
+      <li>If the receipt never arrives, A <span class="keyword">may</span> reclaim the license to <code>active</code> after a protocol-defined timeout, but only if step 5 has not executed. The design invariant: every reachable end state has the license active on exactly one token or on neither, never on both.</li>
+    </ol>
+
+    <h3>8.3 Anti-Rollback Requirements</h3>
+    <ul>
+      <li>SEs <span class="keyword">must</span> maintain hardware monotonic counters incorporated into TLR state, such that restoring a pre-transfer image of non-secret storage fails validation against the counter.</li>
+      <li>Transfer packages <span class="keyword">must</span> be single-use, bound to the transfer nonce and destination key.</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="s9">9. Loss and Recovery</h2>
+    <p>License custody in a physical object makes physical loss a first-class failure mode. Recovery mechanisms differ by profile and are the primary point of divergence between Profiles S and C.</p>
+
+    <h3>9.1 Checkpoint Blob</h3>
+    <ul>
+      <li>At activation (and <span class="keyword">optionally</span> on demand), the Anchor <span class="keyword">may</span> emit a Checkpoint Blob: its TLR set, sealed to a user-held recovery secret, together with a recovery nonce registered as unconsumed on the Issuer's Recovery Ledger.</li>
+      <li>Redemption: the user presents the Blob and recovery secret at any certified console; the console submits the nonce to the Recovery Ledger; if unconsumed, the ledger marks it consumed and the Issuer reissues the contained TLRs bound to a new Anchor's Token Identity.</li>
+      <li>The single-use nonce is what distinguishes recovery from duplication. A recovery mechanism with no consumption tracking is a cloning mechanism; therefore fully offline recovery is intentionally not specified (§12.5).</li>
+    </ul>
+
+    <h3>9.2 Recovery Availability by Profile</h3>
+    <table>
+      <thead>
+        <tr><th>Condition</th><th>Profile S</th><th>Profile C</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Issuer operating</td><td>Full recovery via ledger</td><td>Full recovery via ledger</td></tr>
+        <tr><td>Platform manufacturer defunct, Issuer ≠ manufacturer</td><td>n/a (same entity)</td><td>Full recovery via ledger</td></tr>
+        <tr><td>Issuer defunct</td><td>No ledger recovery. Fallbacks: NOS Anchors (§10.3); escrow tooling if provisioned (§11)</td><td>Escrow tooling (§11)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>9.3 Explicitly Rejected Mechanisms</h3>
+    <ul>
+      <li><strong>Universal backup key</strong> (any Anchor can decrypt any Checkpoint Blob): <strong>Rejected.</strong> Constitutes a master key; single leak enables unlimited Anchor cloning, defeating §5.1's core rationale.</li>
+      <li><strong>Offline self-redeeming backups</strong> (no ledger check): <strong>Rejected.</strong> Indistinguishable from duplication (§9.1).</li>
+      <li><strong>Pre-designated successor Anchor</strong> (Blob sealed to a specific second token, redeemable offline): <span class="keyword">Optional</span>, publisher-opt-in only. Bounded duplication risk (original + successor both live if fraud) makes it unsuitable as a default.</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="s10">10. Issuance Profiles</h2>
+
+    <h3>10.1 Profile S — Self-Issued</h3>
+    <p>The platform manufacturer operates the Trust Root, certifies Anchors for its own consoles, signs (or delegates signing of) TLRs, and runs the Recovery Ledger.</p>
+    <p>Properties:</p>
+    <ul>
+      <li>Requires no inter-company coordination. Unilaterally shippable by one manufacturer.</li>
+      <li>Playback, backup, whole-token transfer, and Atomic Move all satisfy G1–G4 fully. These properties do not depend on issuer survival.</li>
+      <li>Anchor certification, new issuance, and ledger recovery share fate with the manufacturer. Post-shutdown, the installed base of Anchors and consoles continues operating indefinitely, but the replacement and recovery supply is fixed at whatever physically exists (§10.3).</li>
+      <li>Cross-manufacturer portability: none, matching physical media's same-family scope.</li>
+    </ul>
+    <p>Profile S conformance requirements beyond the core protocol:</p>
+    <ul>
+      <li>The manufacturer <span class="keyword">should</span> provision escrow (§11) covering its Trust Root and certification specs. Self-escrow has inherent credibility limits (the escrowing entity attests its own trigger); use of an independent escrow agent with a contractually defined, externally verifiable trigger is <span class="keyword">recommended</span>.</li>
+      <li>The manufacturer <span class="keyword">should</span> support preloaded per-title Anchors at retail to seed the NOS supply.</li>
+    </ul>
+
+    <h3>10.2 Profile C — Consortium-Issued</h3>
+    <p>One or more bodies independent of any single manufacturer or publisher operate Trust Roots, certification, and Recovery Ledgers. Precedents for multi-competitor licensing bodies: AACS LA, DVD CCA.</p>
+    <p>Properties:</p>
+    <ul>
+      <li>Certification, issuance to new entrants, and ledger recovery survive the death of any member company, including any platform manufacturer.</li>
+      <li>Cross-manufacturer playback becomes possible where members adopt a common root, but remains <span class="keyword">optional</span>; a consortium <span class="keyword">may</span> scope certification per console family.</li>
+      <li>The consortium itself is a single point of failure unless plural (below), and its governance is the dominant adoption cost.</li>
+    </ul>
+    <p>Root plurality (<span class="keyword">recommended</span>): consoles <span class="keyword">should</span> trust a set of independent roots rather than exactly one, analogous to browser CA stores. Compromise or dissolution of one root is then handled by trust-list update rather than ecosystem death. With a single root, root compromise is unrecoverable for offline devices (§12.4).</p>
+
+    <h3>10.3 NOS Supply (Both Profiles; Primary Post-Shutdown Fallback for Profile S)</h3>
+    <p>Anchors and preloaded per-title Anchors manufactured before issuer shutdown remain fully functional and sellable from inventory indefinitely. Consequences:</p>
+    <ul>
+      <li>Post-shutdown, a user whose Anchor fails <span class="keyword">may</span> obtain a preloaded NOS unit for the same title. This restores playability of the title. It does not restore the original license instance, its transfer history, or separately purchased attachments; it is functionally a repurchase enabled by surviving stock.</li>
+      <li>NOS supply is finite and non-renewable. Availability decays with time and title popularity, mirroring out-of-print physical media.</li>
+      <li>Deployments intending NOS as a serious fallback <span class="keyword">should</span> overprovision blank-Anchor inventory and <span class="keyword">should</span> publish enough of the provisioning interface under escrow that blanks can be certified by escrow-released tooling (§11).</li>
+    </ul>
+
+    <h3>10.4 Migration Path S → C</h3>
+    <p>Profile S deployments <span class="keyword">may</span> migrate by: (a) cross-signing the manufacturer root under a consortium root, or (b) firmware trust-list addition of consortium roots on update-capable consoles. Anchor hardware and the TLR format are profile-agnostic by design; no token replacement is required. Consoles that never receive the update continue honoring the original root.</p>
+
+    <hr>
+
+    <h2 id="s11">11. Escrow</h2>
+    <p>A legal arrangement under which the following are deposited with one or more independent escrow agents, for public release upon a contractually defined trigger:</p>
+    <ul>
+      <li>Trust Root private key material (or a subordinate signing capability sufficient to certify new devices)</li>
+      <li>Anchor certification and provisioning specifications</li>
+      <li>TLR format and protocol specifications (if not already public; this document <span class="keyword">should</span> be public regardless)</li>
+      <li>Recovery Ledger final state snapshot</li>
+    </ul>
+    <p>Trigger: cessation of issuance and recovery services with no legal successor, as defined in the escrow contract. Multiple independent agents in distinct jurisdictions are <span class="keyword">recommended</span>; published hashes of deposited material are <span class="keyword">recommended</span> so the community can verify deposits exist and are current.</p>
+    <p>Effect of release: third parties can manufacture certified-compatible Anchors and readers, and can operate reissue tooling. Reissue after ledger death is necessarily receipt-based and unverifiable against double-redemption; it is an honor-system mechanism accepted only as the terminal fallback, and its existence is a deliberate policy choice that enforcement <span class="keyword">should not</span> outlive the market it protects.</p>
+    <p>Known weakness: escrow is a legal mechanism, not a cryptographic one. Non-performance through bankruptcy proceedings is a real historical failure pattern. A statutory backstop (deposit requirements analogous to legal-deposit laws for published works) is the strongest known mitigation and is outside this document's power to specify.</p>
+
+    <hr>
+
+    <h2 id="s12">12. Security Considerations</h2>
+
+    <h3>12.1 SE Compromise</h3>
+    <p>Historical precedent indicates every widely deployed tamper-resistant consumer hardware family is eventually compromised for a given revision. Consequences of a broken Anchor SE revision: Title Key extraction and license cloning for tokens of that revision. Mitigations: revision rotation, revocation of broken revisions for new issuance (§12.4 limits play-time revocation), and PUF-based identity limiting compromise to physically attacked individual tokens rather than fleet-wide breaks. This residual is accepted as equivalent to the disc-ripping reality of physical media.</p>
+
+    <h3>12.2 Console Runtime Exposure</h3>
+    <p>The plaintext Title Key necessarily enters console memory for bulk decryption (§7 step 6). A compromised console leaks session Title Keys. This is common to all media DRM architectures, including disc-based, and is accepted.</p>
+
+    <h3>12.3 Link Interception</h3>
+    <p>Defeated for passive attackers by the mandatory session channel (§7 step 2). Active man-in-the-middle on the local link is constrained by mutual certificate authentication; an attacker without a certified identity cannot complete session establishment.</p>
+
+    <h3>12.4 Revocation Limits</h3>
+    <p>Play-time validation is offline by design (G1); therefore compromised Device Certificates cannot be revoked for playback on offline consoles. Revocation lists <span class="keyword">may</span> be distributed opportunistically (firmware updates, store connections) and <span class="keyword">must</span> gate issuance-time operations (new TLR grants, recovery). This is a deliberate trade: real-time revocation requires the online dependency this architecture exists to remove.</p>
+
+    <h3>12.5 Recovery/Duplication Duality</h3>
+    <p>Any mechanism that restores a license without consulting consumption state duplicates it. All recovery paths in this document therefore either consult a ledger (§9.1), are bounded and opt-in (§9.3), or are honor-system and terminal (§11). There is no fourth option; claims of secure fully-offline recovery should be treated as design errors.</p>
+
+    <h3>12.6 Transfer Rollback</h3>
+    <p>Addressed by one-way physical state and monotonic counters (§8.3). Residual: an attacker with die-level access to the source SE both before and after a transfer may attempt state restoration; the same access level implies §12.1 compromise, so this adds no new capability class.</p>
+
+    <h3>12.7 Open Piracy Vectors (Explicit)</h3>
+    <ol>
+      <li>Full SE compromise of a token revision (§12.1).</li>
+      <li>Post-escrow-release minting after total ecosystem collapse (§11), accepted by design.</li>
+      <li>Recovery fraud while the ledger operates (claiming a live Anchor lost), bounded by ledger auditing and revocation of the "lost" identity.</li>
+      <li>Output capture, out of scope.</li>
+    </ol>
+
+    <hr>
+
+    <h2 id="s13">13. Privacy Considerations</h2>
+    <ul>
+      <li>Playback generates no telemetry and requires no account. Play-time operations are unobservable by the Issuer by construction.</li>
+      <li>The Recovery Ledger holds purchase-linked identity only to the extent needed for nonce consumption tracking; implementations <span class="keyword">should</span> store blinded/hashed identifiers.</li>
+      <li><code>transfer_history</code> (§6) is <span class="keyword">optional</span> precisely because a signed chain of holders is a provenance record with privacy cost; deployments <span class="keyword">should</span> allow truncation to the current holder.</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="s14">14. Conformance Summary</h2>
+    <table>
+      <thead>
+        <tr><th>Capability</th><th>Requirement</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Offline playback (G1)</td><td><span class="keyword">Must</span></td></tr>
+        <tr><td>Offline whole-token transfer</td><td><span class="keyword">Must</span> (physical handover; no protocol)</td></tr>
+        <tr><td>Offline Atomic Move (G2)</td><td><span class="keyword">Must</span></td></tr>
+        <tr><td>PUF-derived, non-exported Token Identity</td><td><span class="keyword">Must</span></td></tr>
+        <tr><td>No factory-injectable identity keys</td><td><span class="keyword">Must</span></td></tr>
+        <tr><td>Session-encrypted local link</td><td><span class="keyword">Must</span></td></tr>
+        <tr><td>One-way consume state + monotonic counters</td><td><span class="keyword">Must</span></td></tr>
+        <tr><td>Freely copyable Game Packages and TLRs (G4)</td><td><span class="keyword">Must</span></td></tr>
+        <tr><td>Checkpoint Blob + Recovery Ledger</td><td><span class="keyword">Should</span></td></tr>
+        <tr><td>Escrow provisioning</td><td><span class="keyword">Should</span> (Profile C), <span class="keyword">Recommended</span> with independent agent (Profile S)</td></tr>
+        <tr><td>Preloaded per-title / DLC Anchors</td><td><span class="keyword">May</span></td></tr>
+        <tr><td>Root plurality</td><td><span class="keyword">Recommended</span> (Profile C)</td></tr>
+        <tr><td>Successor-Anchor offline recovery</td><td><span class="keyword">May</span> (publisher opt-in only)</td></tr>
+        <tr><td>Cross-manufacturer playback</td><td><span class="keyword">Optional</span></td></tr>
+      </tbody>
+    </table>
+
+    <hr>
+
+    <h2 id="s15">15. Comparison of Profiles</h2>
+    <table>
+      <thead>
+        <tr><th>Property</th><th>Profile S</th><th>Profile C</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Playback after issuer shutdown</td><td>Yes, indefinitely</td><td>Yes, indefinitely</td></tr>
+        <tr><td>Transfer after issuer shutdown</td><td>Yes (token handover and Atomic Move)</td><td>Yes</td></tr>
+        <tr><td>Game data availability after shutdown</td><td>Yes (mirrorable packages)</td><td>Yes</td></tr>
+        <tr><td>New Anchor certification after manufacturer shutdown</td><td>No (NOS stock only)</td><td>Yes</td></tr>
+        <tr><td>Lost-Anchor recovery after manufacturer shutdown</td><td>No (NOS repurchase; escrow honor-system)</td><td>Yes (ledger survives member death)</td></tr>
+        <tr><td>Recovery after issuer-of-last-resort shutdown</td><td>Escrow honor-system</td><td>Escrow honor-system</td></tr>
+        <tr><td>Coordination required to ship</td><td>None</td><td>Multi-company governance</td></tr>
+        <tr><td>Realistic near-term adoptability</td><td>Higher</td><td>Lower without regulatory pressure</td></tr>
+      </tbody>
+    </table>
+    <p>Profile S delivers the majority of the consumer-facing guarantees unilaterally and degrades to a finite-but-real safety net. Profile C converts that safety net from depleting stock into a durable institution at the cost of the governance problem that has historically required either strong mutual commercial interest (AACS LA) or regulation to solve.</p>
+
+    <hr>
+
+    <h2 id="s16">16. Acknowledgments</h2>
+    <p>This design consolidates well-established prior art: secure element and smartcard architectures (EMV, pay-TV conditional access), PUF-based device identity, key wrapping and hybrid encryption, atomic move protocols (DTCP, transit fare systems), CA trust-store models (Web PKI), content/license separation (AACS), physical license tokens (Nintendo Game-Key Cards, which implement the token-without-content shape but not the offline-survivability half), and technology escrow practice. No component is novel; the contribution is the composition and the shutdown-survivability requirements imposed on it.</p>
+
+    <hr>
+
+    <div class="appendix-header" id="appendix-a">Appendix A: Lifecycle Summary <span style="font-weight:400;font-size:0.85em;color:var(--muted)">(informative)</span></div>
+    <ol>
+      <li><strong>Provisioning:</strong> Anchor self-generates PUF identity → Issuer certifies public key → Device Certificate written to token.</li>
+      <li><strong>Purchase:</strong> Publisher wraps Title Key to Anchor's public key → signs TLR → TLR delivered to console and Anchor; Game Package downloaded (or already mirrored).</li>
+      <li><strong>Play:</strong> Certificate check → session channel → challenge-response → TLR validation → SE unwraps Title Key → console decrypts and runs. Fully offline.</li>
+      <li><strong>Backup:</strong> Copy Game Packages and TLRs anywhere, freely. Optionally emit Checkpoint Blob.</li>
+      <li><strong>Transfer:</strong> Hand over the token (everything), or Atomic Move (single title), fully offline.</li>
+      <li><strong>Console failure:</strong> Non-event. Insert Anchor into any certified console.</li>
+      <li><strong>Anchor failure, issuer alive:</strong> Redeem Checkpoint Blob against Recovery Ledger; licenses rebound to new Anchor.</li>
+      <li><strong>Anchor failure, issuer dead:</strong> Profile C: ledger survives, recover normally. Profile S: NOS repurchase or escrow honor-system tooling.</li>
+      <li><strong>Total ecosystem collapse:</strong> Escrow releases specs and root material; third parties build compatible hardware; enforcement sunsets by design.</li>
+    </ol>
+  </main>
+</body>
+</html>
