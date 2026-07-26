@@ -929,8 +929,8 @@
     <div id="debugBody" class="debug-body"></div>
   </div>
 
-  <input id="filePickChat" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
-  <input id="filePickImage" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  <input id="filePickChat" type="file" accept="image/*" multiple hidden>
+  <input id="filePickImage" type="file" accept="image/*" multiple hidden>
 
   <noscript><p style="padding:2rem;text-align:center">This app requires JavaScript.</p></noscript>
 
@@ -1504,15 +1504,34 @@
     }
 
     /* ================= Attachments (shared) ================= */
-    const CHAT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-    const EDIT_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-
     function fileToDataUrl(file) {
       return new Promise((resolve, reject) => {
         const r = new FileReader();
         r.onload = () => resolve(r.result);
         r.onerror = () => reject(new Error('Could not read file'));
         r.readAsDataURL(file);
+      });
+    }
+
+    function convertToJpeg(file) {
+      if (file.type === 'image/jpeg') return Promise.resolve(file);
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          canvas.toBlob((blob) => {
+            if (!blob) { reject(new Error('canvas conversion failed')); return; }
+            const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+            resolve(new File([blob], name, { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.92);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('failed to load image')); };
+        img.src = url;
       });
     }
 
@@ -1541,12 +1560,10 @@
     }
 
     async function intakeFiles(files, mode) {
-      const okTypes = mode === 'chat' ? CHAT_TYPES : EDIT_TYPES;
       const maxMB = mode === 'chat' ? 20 : 50;
       for (const f of files) {
-        if (!okTypes.includes(f.type)) {
-          toast('"' + (f.name || f.type || 'file') + '" isn\'t supported. Attach ' +
-            (mode === 'chat' ? 'PNG, JPEG, WEBP, or GIF' : 'PNG, JPEG, or WEBP') + ' images.', 'error');
+        if (!f.type.startsWith('image/')) {
+          toast('"' + (f.name || 'file') + '" is not an image — attach image files only.', 'error');
           log('warn', 'attach.rejected_type', { mode, type: f.type, name: f.name });
           continue;
         }
@@ -1555,16 +1572,24 @@
           log('warn', 'attach.rejected_size', { mode, size: f.size });
           continue;
         }
+        let converted;
+        try {
+          converted = await convertToJpeg(f);
+        } catch (e) {
+          toast('Could not process "' + (f.name || 'image') + '" — ' + e.message + '.', 'error');
+          log('warn', 'attach.convert_failed', { name: f.name, type: f.type, error: String(e) });
+          continue;
+        }
         if (mode === 'chat') {
           try {
-            const dataUrl = await fileToDataUrl(f);
-            state.chat.attachments.push({ name: f.name, dataUrl });
-          } catch (e) { toast('Could not read "' + (f.name || 'image') + '".', 'error'); continue; }
+            const dataUrl = await fileToDataUrl(converted);
+            state.chat.attachments.push({ name: converted.name, dataUrl });
+          } catch (e) { toast('Could not read "' + (converted.name || 'image') + '".', 'error'); continue; }
         } else {
           if (state.image.refs.length >= 16) { toast('Maximum of 16 reference images.', 'error'); break; }
-          state.image.refs.push({ name: f.name, file: f, previewUrl: URL.createObjectURL(f) });
+          state.image.refs.push({ name: converted.name, file: converted, previewUrl: URL.createObjectURL(converted) });
         }
-        log('info', 'attach.added', { mode, name: f.name, size: f.size, type: f.type });
+        log('info', 'attach.added', { mode, name: converted.name, size: converted.size, type: converted.type, originalType: f.type });
       }
       renderChips($('chatChips'), state.chat.attachments, () => {});
       renderChips($('imgRefChips'), state.image.refs, () => {});
