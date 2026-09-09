@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Splitomatic</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #101828;
+    --muted: #667085;
+    --accent: #059669;
+    --accent-text: #ffffff;
+    --accent-soft: rgba(5, 150, 105, 0.12);
+    --border: #e4e7ec;
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.1);
+    --radius: 18px;
+    --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220;
+      --card: #111927;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #34d399;
+      --accent-text: #04231a;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --border: #1f2937;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.15), transparent 45%), var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 2.5rem) 1rem 4rem;
+  }
+
+  header {
+    margin-bottom: 1.75rem;
+  }
+
+  h1 {
+    margin: 0 0 0.35rem;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tagline {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+  }
+
+  .card h2 {
+    margin: 0 0 1.1rem;
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
+  }
+
+  .person-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+
+  .field label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  input, select, button {
+    font: inherit;
+    color: inherit;
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .input-group {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0 0.6rem;
+    background: var(--bg);
+  }
+
+  .input-group input {
+    border: none;
+    background: transparent;
+    padding: 0.6rem 0.1rem;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .input-group input:focus-visible {
+    outline: none;
+  }
+
+  .input-group select {
+    border: none;
+    background: transparent;
+    padding: 0.6rem 0.1rem 0.6rem 0;
+    color: var(--text);
+    max-width: 6.5rem;
+  }
+
+  .input-group .prefix {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    padding: 0.65rem 1.15rem;
+    border-radius: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover { filter: brightness(1.07); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .btn-secondary:hover { background: var(--accent-soft); }
+
+  .form-error {
+    color: var(--danger);
+    font-size: 0.85rem;
+    margin: 0.3rem 0 0.75rem;
+  }
+
+  .people-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .person-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #fff;
+  }
+
+  .person-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .person-name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .person-income {
+    color: var(--muted);
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-actions {
+    display: flex;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    padding: 0.4rem;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1;
+    display: flex;
+  }
+
+  .icon-btn:hover { background: var(--accent-soft); color: var(--text); }
+  .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+  .empty-state {
+    color: var(--muted);
+    text-align: center;
+    padding: 1.1rem 0.5rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.95rem;
+  }
+
+  .notice {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0 0 1rem;
+  }
+
+  .result-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+  }
+
+  .result-row + .result-row {
+    border-top: 1px solid var(--border);
+  }
+
+  .result-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .result-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .result-name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .result-amount {
+    font-weight: 700;
+    font-size: 1.1rem;
+    white-space: nowrap;
+  }
+
+  .result-bar-track {
+    height: 8px;
+    border-radius: 5px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .result-bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.2s ease;
+  }
+
+  .result-pct {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-top: 0.3rem;
+  }
+
+  .result-total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    padding-top: 0.85rem;
+    margin: 0.5rem 0 0;
+    border-top: 2px solid var(--border);
+  }
+
+  footer {
+    text-align: center;
+  }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-decoration: underline;
+    padding: 0.4rem;
+  }
+
+  .link-btn:hover { color: var(--danger); }
+
+  @media (max-width: 480px) {
+    .person-form { flex-direction: column; align-items: stretch; }
+    .field { flex: 1 1 auto; }
+    .btn-primary, .btn-secondary { width: 100%; text-align: center; }
+    .result-amount { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>💸 Splitomatic</h1>
+      <p class="tagline">Split any bill fairly &mdash; weighted by who makes what.</p>
+    </header>
+
+    <section class="card" id="people-card">
+      <h2>People</h2>
+      <form id="person-form" class="person-form" novalidate>
+        <div class="field">
+          <label for="name-input">Name</label>
+          <input id="name-input" type="text" placeholder="e.g. Alex" autocomplete="off" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="amount-input">Income</label>
+          <div class="input-group">
+            <span class="prefix">$</span>
+            <input id="amount-input" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+            <select id="frequency-input" aria-label="Income frequency">
+              <option value="day">per day</option>
+              <option value="week">per week</option>
+              <option value="biweekly">per 2 wks</option>
+              <option value="month" selected>per month</option>
+              <option value="year">per year</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" id="submit-btn" class="btn-primary">Add person</button>
+        <button type="button" id="cancel-edit-btn" class="btn-secondary" hidden>Cancel</button>
+      </form>
+      <p id="form-error" class="form-error" hidden role="alert"></p>
+
+      <ul id="people-list" class="people-list"></ul>
+      <p id="people-empty" class="empty-state">No one added yet. Add your first person above.</p>
+    </section>
+
+    <section class="card" id="split-card">
+      <h2>Split a bill</h2>
+      <div class="field">
+        <label for="split-amount">Amount to split</label>
+        <div class="input-group">
+          <span class="prefix">$</span>
+          <input id="split-amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+      <div id="results" style="margin-top: 1.25rem;"></div>
+    </section>
+
+    <footer>
+      <button type="button" id="clear-all-btn" class="link-btn">Clear all data</button>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var STORAGE_KEY = 'splitomatic:data';
+    var PALETTE = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6', '#ef4444', '#84cc16'];
+    var FREQ_META = {
+      day:      { short: '/day',    perYear: 365.25 },
+      week:     { short: '/wk',     perYear: 365.25 / 7 },
+      biweekly: { short: '/2wks',   perYear: 365.25 / 14 },
+      month:    { short: '/mo',     perYear: 12 },
+      year:     { short: '/yr',     perYear: 1 }
+    };
+
+    var nameInput = document.getElementById('name-input');
+    var amountInput = document.getElementById('amount-input');
+    var frequencyInput = document.getElementById('frequency-input');
+    var personForm = document.getElementById('person-form');
+    var submitBtn = document.getElementById('submit-btn');
+    var cancelEditBtn = document.getElementById('cancel-edit-btn');
+    var formError = document.getElementById('form-error');
+    var peopleList = document.getElementById('people-list');
+    var peopleEmpty = document.getElementById('people-empty');
+    var splitAmountInput = document.getElementById('split-amount');
+    var resultsEl = document.getElementById('results');
+    var clearAllBtn = document.getElementById('clear-all-btn');
+
+    var state = loadState();
+    var editingId = null;
+
+    splitAmountInput.value = state.splitAmount || '';
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { people: [], splitAmount: '' };
+        var parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.people)) return { people: [], splitAmount: '' };
+        return { people: parsed.people, splitAmount: parsed.splitAmount || '' };
+      } catch (e) {
+        return { people: [], splitAmount: '' };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        /* localStorage unavailable (private mode / quota) - app still works this session */
+      }
+    }
+
+    function makeId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'p' + Date.now() + Math.random().toString(16).slice(2);
+    }
+
+    function colorFor(id) {
+      var hash = 0;
+      for (var i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+      return PALETTE[hash % PALETTE.length];
+    }
+
+    function fmtUSD(n) {
+      return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    }
+
+    function initials(name) {
+      var parts = name.trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return '?';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function annualIncome(p) {
+      return p.amount * FREQ_META[p.frequency].perYear;
+    }
+
+    function resetForm() {
+      personForm.reset();
+      frequencyInput.value = 'month';
+      editingId = null;
+      submitBtn.textContent = 'Add person';
+      cancelEditBtn.hidden = true;
+      hideError();
+    }
+
+    function showError(msg) {
+      formError.textContent = msg;
+      formError.hidden = false;
+    }
+
+    function hideError() {
+      formError.hidden = true;
+      formError.textContent = '';
+    }
+
+    function el(tag, className, text) {
+      var e = document.createElement(tag);
+      if (className) e.className = className;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    function renderPeople() {
+      peopleList.innerHTML = '';
+      peopleEmpty.hidden = state.people.length > 0;
+
+      state.people.forEach(function (p) {
+        var row = el('li', 'person-row');
+
+        var avatar = el('div', 'avatar', initials(p.name));
+        avatar.style.background = p.color;
+        row.appendChild(avatar);
+
+        var info = el('div', 'person-info');
+        info.appendChild(el('div', 'person-name', p.name));
+        var meta = FREQ_META[p.frequency];
+        var incomeLine = el('div', 'person-income',
+          fmtUSD(p.amount) + ' ' + meta.short + '  ≈  ' + fmtUSD(annualIncome(p)) + '/yr');
+        info.appendChild(incomeLine);
+        row.appendChild(info);
+
+        var actions = el('div', 'row-actions');
+
+        var editBtn = el('button', 'icon-btn', '✎');
+        editBtn.type = 'button';
+        editBtn.setAttribute('aria-label', 'Edit ' + p.name);
+        editBtn.title = 'Edit';
+        editBtn.addEventListener('click', function () { startEdit(p.id); });
+        actions.appendChild(editBtn);
+
+        var delBtn = el('button', 'icon-btn danger', '✕');
+        delBtn.type = 'button';
+        delBtn.setAttribute('aria-label', 'Delete ' + p.name);
+        delBtn.title = 'Delete';
+        delBtn.addEventListener('click', function () { deletePerson(p.id); });
+        actions.appendChild(delBtn);
+
+        row.appendChild(actions);
+        peopleList.appendChild(row);
+      });
+    }
+
+    function startEdit(id) {
+      var p = state.people.find(function (x) { return x.id === id; });
+      if (!p) return;
+      editingId = id;
+      nameInput.value = p.name;
+      amountInput.value = p.amount;
+      frequencyInput.value = p.frequency;
+      submitBtn.textContent = 'Save changes';
+      cancelEditBtn.hidden = false;
+      hideError();
+      nameInput.focus();
+    }
+
+    function deletePerson(id) {
+      state.people = state.people.filter(function (p) { return p.id !== id; });
+      if (editingId === id) resetForm();
+      saveState();
+      renderAll();
+    }
+
+    function computeSplit(people, total) {
+      var totalCents = Math.round(total * 100);
+      var incomes = people.map(annualIncome);
+      var sum = incomes.reduce(function (a, b) { return a + b; }, 0);
+      var rawShares;
+      var equalFallback = sum <= 0;
+
+      if (equalFallback) {
+        rawShares = people.map(function () { return totalCents / people.length; });
+      } else {
+        rawShares = incomes.map(function (inc) { return totalCents * inc / sum; });
+      }
+
+      var floors = rawShares.map(Math.floor);
+      var allocated = floors.reduce(function (a, b) { return a + b; }, 0);
+      var remainder = totalCents - allocated;
+
+      var order = rawShares
+        .map(function (s, i) { return { i: i, frac: s - floors[i] }; })
+        .sort(function (a, b) { return b.frac - a.frac; });
+
+      var cents = floors.slice();
+      for (var k = 0; k < remainder; k++) {
+        cents[order[k % cents.length].i] += 1;
+      }
+
+      return people.map(function (p, i) {
+        return {
+          person: p,
+          amount: cents[i] / 100,
+          pct: sum > 0 ? incomes[i] / sum : 1 / people.length
+        };
+      });
+    }
+
+    function renderResults() {
+      var rawValue = splitAmountInput.value;
+      var total = parseFloat(rawValue);
+      resultsEl.innerHTML = '';
+
+      if (state.people.length === 0) {
+        resultsEl.appendChild(el('p', 'empty-state', 'Add people above, then enter an amount to split.'));
+        return;
+      }
+      if (rawValue === '' || isNaN(total) || total <= 0) {
+        resultsEl.appendChild(el('p', 'empty-state', 'Enter an amount above to see each person’s share.'));
+        return;
+      }
+
+      var sumIncome = state.people.reduce(function (a, p) { return a + annualIncome(p); }, 0);
+      if (sumIncome <= 0) {
+        resultsEl.appendChild(el('p', 'notice', 'No income entered yet, so the total is split evenly.'));
+      }
+
+      var split = computeSplit(state.people, total);
+
+      split.forEach(function (r) {
+        var row = el('div', 'result-row');
+
+        var avatar = el('div', 'avatar', initials(r.person.name));
+        avatar.style.background = r.person.color;
+        row.appendChild(avatar);
+
+        var info = el('div', 'result-info');
+        var top = el('div', 'result-top');
+        top.appendChild(el('span', 'result-name', r.person.name));
+        top.appendChild(el('span', 'result-amount', fmtUSD(r.amount)));
+        info.appendChild(top);
+
+        var track = el('div', 'result-bar-track');
+        var fill = el('div', 'result-bar-fill');
+        fill.style.width = Math.min(100, r.pct * 100).toFixed(2) + '%';
+        fill.style.background = r.person.color;
+        track.appendChild(fill);
+        info.appendChild(track);
+
+        info.appendChild(el('div', 'result-pct', (r.pct * 100).toFixed(1) + '% of total'));
+
+        row.appendChild(info);
+        resultsEl.appendChild(row);
+      });
+
+      var totalRow = el('div', 'result-total');
+      totalRow.appendChild(el('span', null, 'Total'));
+      totalRow.appendChild(el('span', null, fmtUSD(total)));
+      resultsEl.appendChild(totalRow);
+    }
+
+    function renderAll() {
+      renderPeople();
+      renderResults();
+    }
+
+    personForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = nameInput.value.trim();
+      var amount = parseFloat(amountInput.value);
+      var frequency = frequencyInput.value;
+
+      if (!name) {
+        showError('Enter a name.');
+        nameInput.focus();
+        return;
+      }
+      if (amountInput.value === '' || isNaN(amount) || amount < 0) {
+        showError('Enter an income of 0 or more.');
+        amountInput.focus();
+        return;
+      }
+
+      if (editingId) {
+        var existing = state.people.find(function (p) { return p.id === editingId; });
+        existing.name = name;
+        existing.amount = amount;
+        existing.frequency = frequency;
+      } else {
+        var id = makeId();
+        state.people.push({ id: id, name: name, amount: amount, frequency: frequency, color: colorFor(id) });
+      }
+
+      saveState();
+      resetForm();
+      renderAll();
+      nameInput.focus();
+    });
+
+    cancelEditBtn.addEventListener('click', resetForm);
+
+    splitAmountInput.addEventListener('input', function () {
+      state.splitAmount = splitAmountInput.value;
+      saveState();
+      renderResults();
+    });
+
+    clearAllBtn.addEventListener('click', function () {
+      if (state.people.length === 0) return;
+      if (!confirm('Remove everyone and clear saved data? This cannot be undone.')) return;
+      state = { people: [], splitAmount: '' };
+      splitAmountInput.value = '';
+      saveState();
+      resetForm();
+      renderAll();
+    });
+
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
