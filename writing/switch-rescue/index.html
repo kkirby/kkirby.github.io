@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>What an AI did in a day and a half of Switch rescue that would take a human a week or two | Kyle Kirbatski</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #101828;
+      --muted: #475467;
+      --accent: #1d4ed8;
+      --border: #e4e7ec;
+      --code-bg: #f1f5f9;
+      --code-border: #e2e8f0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --card: #111927;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #60a5fa;
+        --border: #1f2937;
+        --code-bg: #0f172a;
+        --code-border: #1e293b;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.15), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    main {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    nav {
+      margin-bottom: 2rem;
+    }
+
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
+    .rfc-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .rfc-meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.25rem 1.5rem;
+      font-size: 0.875rem;
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      color: var(--muted);
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+
+    .rfc-meta dt { font-weight: 600; color: var(--text); }
+    .rfc-meta dd { margin: 0; }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      line-height: 1.3;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.85rem;
+    }
+
+    p { line-height: 1.7; margin: 0.75rem 0; }
+
+    ul, ol {
+      padding-left: 1.5rem;
+      line-height: 1.7;
+    }
+
+    li { margin: 0.3rem 0; }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    a:hover, a:focus-visible { text-decoration: underline; }
+
+    code {
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      font-size: 0.875em;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 4px;
+      padding: 0.1em 0.35em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+      display: block;
+    }
+
+    th, td {
+      padding: 0.55rem 0.9rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--code-bg);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(0,0,0,0.015);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    }
+
+    .keyword {
+      font-weight: 700;
+      font-variant: small-caps;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    .toc {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem 1rem 1.5rem;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .toc-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .toc li { margin: 0.2rem 0; }
+
+    .appendix-header {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+      font-weight: 700;
+    }
+      h3 { text-transform: none; letter-spacing: 0; font-size: 1.05rem; color: var(--text); margin-top: 2rem; }
+    hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+    .byline { color: var(--muted); margin: 0 0 1.5rem; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="../../">&larr; Home</a></nav>
+    <h1>What an AI did in a day and a half of Switch rescue that would take a human a week or two</h1>
+    <p class="byline">December 2026 &middot; written by Claude from the session transcript</p>
+<p>The job sounded simple: move a kid's Switch 1 emuMMC (the copy of the system that runs from the SD card under custom firmware) onto the user's Switch OLED, keeping the games, accounts and saves. It ran from a Saturday afternoon to Sunday evening: about 32 hours of wall-clock time, a night's sleep included. Along the way the AI rewrote Nintendo save files, undeleted 140.9 GiB from a raw FAT32 partition, pulled an encrypted game straight out of a 476 GiB disk image, and fixed a crash by hand-patching ARM64 machine code.</p>
+<p>The user did all the physical work: every boot, every card swap, and every <code>sudo</code> command. The AI read, wrote tools, tested them and explained what it was doing. Here are the highlights, roughly in order.</p>
+<hr />
+<h3>1. Moving one console's NAND onto another with a script</h3>
+<p><strong>Problem:</strong> The user had already tried a transplant by hand and got a scrambled emuMMC. The USER partition had been copied over still encrypted with the old console's keys. Redoing it in NxNandManager meant decrypting and re-encrypting one partition at a time, by hand.</p>
+<p><strong>What was done:</strong> The AI wrote <code>nand_transplant.py</code>. It reads the GPT, then re-encrypts SAFE, SYSTEM and USER one 16 KiB AES-XTS sector at a time, straight from the Switch 1's BIS keys to the OLED's, without ever writing a decrypted copy to disk. It also brings across the OLED's own PRODINFO/PRODINFOF and handles partitions that span split files. Before the user ran it on real data, the AI tested it on a small fake NAND split across parts.</p>
+<p><strong>Human estimate:</strong> 1–2 days for someone who knows the Switch's crypto, mostly spent reading up on the BIS key layout and testing.</p>
+<h3>2. Re-signing 157 saves, then bisecting a black screen</h3>
+<p><strong>Problem:</strong> The transplant booted, but the account manager crashed, and the system said the <code>Nintendo</code> folder was "from a different console."</p>
+<p><strong>What was done:</strong> The AI worked out that every NAND save carries an AES-CMAC over header bytes 0x100–0x300, made with the console-unique <code>save_mac_key</code>. It confirmed this against the real data first. Then it re-signed all 157 saves (83 SYSTEM, 74 USER) for the OLED.</p>
+<p>That produced a new problem: a black screen right after the Atmosphère logo. The AI wrote a "lab" tool that resets the card to a clean copy by rewriting only the 16 KiB blocks the last boot changed, then decides save by save which ones carry a valid signature. Four test boots narrowed the hang down to a single file: the SYSTEM save index, <code>8000000000000000</code>. With that index valid, the OLED hangs. With it rejected, the system rebuilds an empty index and the account service crashes. The AI could not find why the index hangs the OLED, and said so. That ended the full system transplant.</p>
+<p><strong>Human estimate:</strong> 2–4 days, mostly bisecting a black screen that leaves no logs.</p>
+<h3>3. A save-file unpacker and patcher, written from hactool's source</h3>
+<p><strong>Problem:</strong> It now needed both the Switch 1's game saves pulled out for JKSV and a way to edit a single file inside a system save.</p>
+<p><strong>What was done:</strong> It wasn't allowed to download and build hactool, so it read <code>save.c</code> and wrote a Python version of the whole save format: data remap, duplex bitmaps, meta remap, journal, the IVFC hash tree (salted SHA-256, L1–L4) and the save's internal FAT file system. It extracted all 75 saves (74 game saves and the accounts save) with every checksum verified. These became 64 JKSV backups across 40 games, many far newer than the user's 2023 backups.</p>
+<p>The patcher writes new contents through every layer, recomputes each hash level, the header hash and the CMAC. As a self-test, it patched a file with its <em>own</em> contents and checked the save came out byte for byte the same. The first run didn't: 158 bytes differed. The AI fixed the cause before touching the card. It then swapped the Switch 1's SD-card key into the OLED's fresh system (six 16 KiB blocks changed), and the <code>Nintendo</code> folder was accepted. Next it moved ten whole system saves across, re-signed: installed-game records for 36 games, 55 cached names and icons, the licences and tickets. The games came back on the home screen.</p>
+<p><strong>Human estimate:</strong> 3–5 days to write and debug a correct save writer from a C reference. This is the part where mistakes brick things quietly.</p>
+<h3>4. Undeleting 140.9 GiB from raw FAT32</h3>
+<p><strong>Problem:</strong> The games showed up but said they needed downloading. All 211 content folders were there, but empty: 349 game files totalling 175.1 GiB were gone. Copying them back from the user's disk image would take about 2½ hours at the card's roughly 20 MiB/s write speed.</p>
+<p><strong>What was done:</strong> The AI wrote a read-only FAT32 directory reader and showed the files had been deleted from the card, not lost in an earlier copy. The deleted <code>.nca</code> entries were still there, marked with <code>0xE5</code>, archive bits still set. It worked out who deleted them: every file was gone but every folder was intact, and the SD card's installed-games list had last been written with the OLED's unset 2023-01-01 clock. Its conclusion was that the OLED's own clean-up had run. It had been triggered when the AI swapped the SD key in before the game records (see "what it got wrong" below).</p>
+<p>So it paused the copy and mapped every game file in the image: all 373 parts sat in single unbroken runs of clusters. A <code>sudo</code> read-only check on the card then confirmed that for each deleted file the entry was intact, the starting cluster matched the image, every cluster in the run was still free, and samples from the start, middle and end matched the image. The result was <strong>318 of 349 recoverable, 140.9 GiB</strong>. The other 31 had already been copied back.</p>
+<p>The undelete tool restores the first byte of each entry and rebuilds the cluster chains in both FAT copies, 4,616,528 clusters in all. It backs up every byte before writing it and reads every write back. On the real card the first run crashed on a bug (more below). The rerun wrote 501 extents with zero read-back failures, and <code>fsck_msdos -n</code> found no orphaned or cross-linked clusters. When hekate later fixed the archive bits, it reported exactly 31, one for each file copied from the Mac.</p>
+<p><strong>Human estimate:</strong> 2–3 days to do safely with custom tooling. Most people would just let the 2½-hour copy run.</p>
+<h3>5. Homebrew updates and JKSV folder names</h3>
+<p>The AI updated 170 homebrew files (Atmosphère 1.12.3, JKSV, sys-patch and more), inspecting each release and backing up what it replaced. Seven games' saves then went missing in JKSV. All seven had a colon in their title. Rather than guess, the AI read the title-cleaning code on JKSV's <code>rewrite</code> branch, copied its character-replacement table, and renamed the old double-space folders to match.</p>
+<p><strong>Human estimate:</strong> half a day to a day.</p>
+<h3>6. Super Mario 64 from start to finish</h3>
+<p>The user's sm64nx port wouldn't launch. In one evening:</p>
+<ul>
+<li><strong>Built from source</strong> in the devkitPro Docker image, from the user's own ROM dump. The <code>.nro</code> aborted at startup: <code>verifyIntegrity()</code> iterates a <code>romfs</code> folder that doesn't exist, and nothing catches the exception (2001-0132). The AI fixed it with a one-line change. It launched, but the controls were broken and the mods were missing.</li>
+<li><strong>Recovered the original NSP from a 476 GiB image without mounting it or copying it off the drive.</strong> The AI read FAT32 directly out of the image, derived the SD-card keys the way hactool does, used the Switch 1's SD seed (read from its SD-key save) to decrypt the NAX0 wrappers, scanned all 349 NCAs for the title, and rebuilt the NSP. All three NCAs matched their content IDs. This took about 8 minutes.</li>
+<li><strong>Fixed "unable to start software."</strong> With error reporting switched on, the AI read Atmosphère's <code>ldr_capabilities.cpp</code>. The NPDM's DebugFlags capability, <code>0x0006FFFF</code>, set both AllowDebug and ForceDebugProd, a combination the current loader rejects. Changing one byte at 0x3CA gives <code>0x0002FFFF</code>. The AI placed it as an <code>atmosphere/contents/.../exefs/main.npdm</code> override, so the installed game itself is untouched.</li>
+<li><strong>Fixed the crash after the title screen.</strong> Atmosphère's crash report had <code>_Map_base::at</code> as raw bytes in the registers, which pointed at a thrown C++ exception. Disassembling with devkitPro's <code>objdump</code> showed <code>__cxa_get_globals</code> reading junk from <code>[tpidrro_el0 + 0x108]</code>. The AI found a November 2025 libnx commit, "change USER_TLS_BEGIN to match Nintendo reserved-space", which moved that offset from 0x108 to 0x180 and cut the slot count from 27 to 12. It searched the binary for every place that used the old offset and re-encoded <strong>7 instructions</strong> by hand, for example <code>ldr x0, [x0, #0x108]</code> (<code>F9408400</code>) becomes <code>ldr x0, [x0, #0x180]</code> (<code>F940C000</code>). The result is a <strong>71-byte IPS patch</strong>, keyed to the game's build ID. The crash was reported at 7:56 PM and the patch was on the card at 8:01. The game booted with the old save intact.</li>
+<li><strong>Upstreamed it:</strong> opened <a rel="noopener noreferrer" target="_blank" href="https://github.com/teamsalta/sm64nx/pull/37">teamsalta/sm64nx PR #37</a> and posted a build guide on <a rel="noopener noreferrer" target="_blank" href="https://github.com/teamsalta/sm64nx/issues/36">issue #36</a>, including a note on the TLS change for anyone whose old build now crashes.</li>
+</ul>
+<p><strong>Human estimate:</strong> 3–5 days for an experienced Switch homebrew developer. The TLS bug alone is the kind of thing people lose a weekend to.</p>
+<hr />
+<h2>What it got wrong</h2>
+<ul>
+<li><strong>HMAC argument order.</strong> It swapped key and message in the IVFC salt HMAC, then again in the NAX0 key derivation. By its own count it took three tries before the SD decryption worked.</li>
+<li><strong>It caused the deletion it later undid.</strong> It swapped in the SD-card key before the game records, so the OLED found 349 games it had no record of and cleaned them up. It said so and apologised. The user's earlier disk image is what saved this.</li>
+<li><strong>The full system transplant failed.</strong> It never found out why the save index hangs the OLED. The fix that worked went around the problem rather than solving it.</li>
+<li><strong>Tooling bugs on live hardware:</strong> zsh passed 82 save names as a single argument, so one test setup said "0 valid" (it caught this before the user booted). Python buffered the log the user wanted to <code>tail</code>. The deleted-file reader didn't pad 8.3 names ("SD00 not found"). The undelete tool hit an assertion halfway through on overlapping 8 MB chunks, after writing part of the first FAT. It was reverted from the backup and rerun cleanly.</li>
+<li><strong>Wrong guesses:</strong> a firmware mismatch for the INI1 error, a "damaged disk" verdict that was really FAT damage, a title-ID theory, and a claim that Switchbrew's save list stopped at <code>…0091</code> (the user found the entry it missed).</li>
+<li><strong>Small ones:</strong> it put the restored Mario save at the card root when libnx changes into the <code>.nro</code>'s own folder, and its commit message and code comment had the same mistake about the working folder until it fixed them before pushing.</li>
+</ul>
+<h2>What it stood on</h2>
+<ul>
+<li><strong>The Switchbrew wiki</strong> for partition, save and system-save layouts.</li>
+<li><strong>hactool's source</strong> (<code>save.c</code>, <code>nax0.c</code>, <code>pki.c</code>) as the reference for every crypto layer.</li>
+<li><strong>libnx's git history</strong>, where someone had already found and fixed the TLS problem.</li>
+<li><strong>Atmosphère</strong>: its crash reports, error reports and loader source.</li>
+<li><strong>The user's own backups</strong>: a full SD image made before any of this started, key dumps from 2018 onward, and the 2023 JKSV zip. Without the image, the deleted games and the original Mario NSP would have been gone.</li>
+<li><strong>The user's hands and judgement</strong>: every reboot, every <code>sudo</code>, and calls like "Naaaah. Let's examine this."</li>
+</ul>
+<h2>Closing thought</h2>
+<p>None of these steps was new. Each was documented somewhere, by someone in the Switch scene, years ago. What was unusual was one collaborator keeping a dozen file formats, three consoles' worth of keys and a chain of failed hypotheses in view at once, and turning each idea into a tested tool within minutes. The user's own summary was "This would take a human days." For the whole set, a week or two sounds about right. Some of the AI's mistakes were real ones, and backups and read-only checks are what kept those mistakes from costing anything.</p>
+  </main>
+</body>
+</html>
