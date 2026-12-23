@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photographs over time</title>
+<meta name="claude:search" content="A timeline of real photographs from 1826 to 2026, several per era, from the first pewter plate through daguerreotypes, glass negatives, color film and early digital to current phones. Switch every photo to a close-up to compare quality, open any photo large, or put two side by side. A history of photography gallery on a white or black wall.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#161616,#f1f1ef);--dim:light-dark(#5a5a58,#a9a9a5);--line:light-dark(#d4d4d1,#3a3a38);--red:light-dark(#c4281b,#e2503f);--mat:light-dark(#ecece9,#222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{overflow-anchor:none;scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,.yr{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,4.4vw,46px)}
+p{margin:0;max-width:62ch}img{display:block;max-width:100%}a{color:inherit}
+button,select{font:inherit;color:inherit}
+.band{padding-inline:max(4vw,16px)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-block:clamp(22px,3.4vw,44px) clamp(16px,2vw,26px)}
+h1{font-size:clamp(38px,6vw,68px)}
+.top p{margin-top:10px;font-size:18px;color:var(--dim)}
+.slices{display:flex;height:min(54vh,520px);background:#000}
+.slices a{flex:1;position:relative;overflow:hidden;color:#fff;text-decoration:none;border-inline-end:2px solid var(--bg);transition:flex .35s}
+.slices a:last-child{border:0}
+.slices img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slices b{position:absolute;inset:auto 0 0;padding:34px 8px 8px;font:600 20px/1 "Barlow Condensed","Arial Narrow",sans-serif;background:linear-gradient(#0000,#000b)}
+@media(hover:hover) and (min-width:760px){.slices a:hover,.slices a:focus-visible{flex:3.2}}
+@media(max-width:759px){.slices{flex-direction:column;height:auto}.slices a{flex:none;height:clamp(38px,5.6vh,48px);border:0;border-bottom:2px solid var(--bg)}.slices b{inset:0 auto 0 0;padding:0 44px 0 16px;display:grid;align-items:center;background:linear-gradient(90deg,#000c 45%,#0000)}}
+</style>
+<header>
+<div class="band top"><h1>Two hundred years of photographs</h1>
+<p><span id="count"></span> real photos in date order, 1826 to 2026. Switch to close-ups to see how much detail each one holds.</p></div>
+<nav class="slices" id="slices" aria-label="Jump to an era"></nav>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;flex:none}
+.seg button{border:0;background:none;min-height:42px;padding:0 16px;cursor:pointer;font-weight:600;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar>a{margin-inline-start:auto;font-weight:600;min-height:44px;display:grid;align-items:center;white-space:nowrap}
+.hint{display:none;padding-top:18px;color:var(--dim)}.close .hint{display:block}
+</style>
+<div class="bar band"><div class="seg" role="group" aria-label="View"><button id="vWhole" aria-pressed="true">Whole photos</button><button id="vClose" aria-pressed="false">Close-ups</button></div><a href="#compare">Compare two</a></div>
+<p class="band hint" style="max-width:none">Every close-up is a square covering the same share of its photo, 12% of the long side. Tap one to see the whole picture.</p>
+
+<style>
+main{position:relative}
+.era{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(20px,3vw,48px);padding-block:clamp(34px,4.6vw,66px);border-bottom:1px solid var(--line)}
+.era>div:first-child{position:sticky;top:92px;align-self:start}
+.yr{font-size:clamp(24px,2.4vw,30px);color:var(--red);margin-bottom:4px}
+.era p{margin-top:10px;color:var(--dim)}
+.set{display:flex;flex-wrap:wrap;gap:22px 16px;--h:270px}
+.set::after{content:"";flex:99 1 0}
+figure{margin:0;flex:var(--r) 1 calc(var(--r)*var(--h));max-width:calc(var(--r)*var(--h)*1.5)}
+.close figure{--r:1!important}
+.shot{display:block;width:100%;padding:0;border:0;background:var(--mat);cursor:zoom-in;aspect-ratio:var(--r)}
+.shot img{width:100%;height:100%;object-fit:cover}.px{image-rendering:pixelated}
+figcaption{padding-top:8px;line-height:1.35}
+figcaption b{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;display:block}
+figcaption span{display:block;color:var(--dim);font-size:15px;margin-top:2px}
+@media(max-width:899px){.era{grid-template-columns:minmax(0,1fr);gap:16px}.era>div:first-child{position:static}
+.set{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);scroll-padding-inline:max(4vw,16px);gap:14px;--h:min(64vw,340px);padding-bottom:10px}
+.set::after{content:none}
+figure{flex:none;width:min(calc(var(--r)*var(--h)),84vw);max-width:none;scroll-snap-align:start}figure.tall{width:max(calc(var(--r)*var(--h)),52vw)}}
+</style>
+<main id="eras"></main>
+
+<style>
+.cmp{padding-block:clamp(36px,5vw,72px);background:var(--mat)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:none;font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:759px){.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(4vw,16px));padding:3px max(4vw,16px)}.chips button{flex:none}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,28px);max-width:1240px}
+.two select{width:100%;min-height:46px;font-size:16px;padding:0 10px;background:var(--bg);border:2px solid var(--line);border-radius:6px;text-overflow:ellipsis}
+.two .w{height:clamp(170px,34vw,430px);display:grid;grid-template:100%/100%;place-items:center;margin-top:12px}
+.two .w img{max-height:100%;max-width:100%;height:100%;width:100%;object-fit:contain}
+.two .c{aspect-ratio:1;width:100%;margin-top:12px;object-fit:cover}
+.two span{display:block;margin-top:8px;color:var(--dim);font-size:15px;line-height:1.35}
+footer{padding-block:34px 60px}footer details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:list-item;padding-block:10px}
+footer li{margin-bottom:6px;font-size:15px;overflow-wrap:anywhere}footer ol{padding-inline-start:28px;columns:2 340px;column-gap:40px}
+</style>
+<section class="band cmp" id="compare"><h2>Compare two</h2>
+<div class="chips" id="chips"></div>
+<div class="two" id="two"></div></section>
+
+<footer class="band"><p>These are scans, so an old original can hold more than you see here, and some have been cleaned up by the archives. Pictures are trimmed to the image area and capped at 2,400 pixels on the long side. Close-ups come from the full-size file, or from a reduced copy for a few of the Wikimedia photos.</p>
+<details><summary>Photo credits and licenses</summary><ol id="credits"></ol></details></footer>
+
+<style>
+dialog{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0c0c0c;color:#f1f1ef}
+dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.view{overflow:auto;display:grid;grid-template:100%/100%;place-items:center;touch-action:pan-x pan-y pinch-zoom}
+.view img{max-width:100%;max-height:100%;cursor:zoom-in;margin:auto}
+.view.big{grid-template:auto/auto;place-items:start}.view.big img{max-width:none;max-height:none;cursor:zoom-out}
+.info{padding:12px max(4vw,16px) max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end}
+.info b{font:600 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.info p{color:#c9c9c5;font-size:15px;line-height:1.4}
+.nav{display:flex;gap:8px}.nav button{width:46px;height:46px;border-radius:50%;border:2px solid #f1f1ef;background:none;cursor:pointer;display:grid;place-items:center}
+.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.info{grid-template-columns:minmax(0,1fr)}.nav{justify-content:space-between}}
+</style>
+<dialog id="dlg" aria-label="Photo"><div class="view" id="view" tabindex="0"><img id="big" alt=""></div>
+<div class="info"><div><b id="iT"></b><p id="iH"></p><p id="iC"></p></div>
+<div class="nav"><button id="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></dialog>
+
+<script>
+{
+const ERAS=[{"n": 0, "id": "first", "name": "The first photographs", "span": "1826–1840", "tab": "1830s", "text": "You can tell what you’re looking at, but only just. Early exposures took minutes or longer, so anything that moved disappeared.", "pic": "temple", "pos": "70% 50%"},
+{"n": 1, "id": "daguerreotypes", "name": "Daguerreotypes", "span": "1840s–1850s", "tab": "1840s", "text": "Each one is a single image on polished silver, with no negative to copy. The detail is startling, as long as nobody moved.", "pic": "school", "pos": "30% 40%"},
+{"n": 2, "id": "glass-and-tin", "name": "Glass plates and tintypes", "span": "1860s–1870s", "tab": "1860s", "text": "Glass negatives could be printed again and again, and tintypes made portraits cheap. By 1878 the camera could freeze a galloping horse.", "pic": "mourning", "pos": "50% 35%"},
+{"n": 3, "id": "big-negatives", "name": "Big glass negatives", "span": "Around 1900", "tab": "1900", "text": "These negatives were as big as a page or a postcard. Zoom in and you can still read the shop signs.", "pic": "beach", "pos": "40% 50%"},
+{"n": 4, "id": "first-color", "name": "The first color", "span": "1905–1918", "tab": "1910", "text": "Color came from filters and dyed grains long before color film was common.", "pic": "bread", "pos": "47% 50%"},
+{"n": 5, "id": "small-cameras", "name": "Small cameras", "span": "1930s", "tab": "1930s", "text": "35 mm film let photographers move through a crowd. The negatives were tiny, so up close you see more grain than in 1900.", "pic": "dcstreet", "pos": "52% 50%"},
+{"n": 6, "id": "color-film", "name": "Color film", "span": "1940s", "tab": "1940s", "text": "Rich color at last. The largest of these transparencies hold up even in extreme close-up.", "pic": "glasshouse", "pos": "62% 50%"},
+{"n": 7, "id": "everyday-color", "name": "Color everywhere", "span": "1960s–1980s", "tab": "1970s", "text": "Color slides became ordinary, and film went to the Moon.", "pic": "modern78", "pos": "70% 50%"},
+{"n": 8, "id": "first-digital", "name": "The first digital photos", "span": "1957–1998", "tab": "1990s", "text": "Quality falls off a cliff. A 1997 consumer camera caught far less detail than a daguerreotype.", "pic": "hubble97", "pos": "58% 40%"},
+{"n": 9, "id": "digital-catches-up", "name": "Digital catches up", "span": "2000–2012", "tab": "2000s", "text": "Phones got cameras, and professional sensors learned to see in the dark.", "pic": "aurora", "pos": "60% 50%"},
+{"n": 10, "id": "now", "name": "Now", "span": "2014–2026", "tab": "2020s", "text": "Even a phone photo holds up in extreme close-up, day or night.", "pic": "neon", "pos": "78% 60%"}];
+const P=[{"k": "legras", "e": 0, "y": "About 1826", "s": 1826, "t": "A courtyard in Saint-Loup-de-Varennes, France", "how": "Pewter plate coated in bitumen. This is a retouched copy from the 1950s. The plate itself is much fainter.", "by": "Nicéphore Niépce", "src": "https://commons.wikimedia.org/wiki/File:View_from_the_Window_at_Le_Gras,_Joseph_Nicéphore_Niépce.jpg", "lic": "Public domain", "lu": "", "r": 1.4388, "q": 311, "fw": 2597, "fh": 1805},
+{"k": "temple", "e": 0, "y": "1838", "s": 1838, "t": "Boulevard du Temple, Paris", "how": "Daguerreotype. The street looks empty because moving traffic blurred away. One man, having his boots shined, stood still long enough to show up.", "by": "Louis Daguerre", "src": "https://commons.wikimedia.org/wiki/File:Boulevard_du_Temple_by_Daguerre.jpg", "lic": "Public domain", "lu": "", "r": 1.392, "q": 412, "fw": 3441, "fh": 2472},
+{"k": "philly40", "e": 0, "y": "1840", "s": 1840, "t": "Eighth and Market Streets, Philadelphia", "how": "Daguerreotype, seen here in a later black and white copy.", "by": "Robert Cornelius", "src": "https://www.loc.gov/item/2004664443/", "lic": "No known restrictions", "lu": "", "r": 0.8408, "q": 329, "fw": 2308, "fh": 2745},
+{"k": "chestnut", "e": 1, "y": "1842–45", "s": 1843, "t": "Chestnut Street, Philadelphia", "how": "Daguerreotype, on a silvered plate about 3 by 4 inches.", "by": "Attributed to William G. Mason", "src": "https://www.loc.gov/item/2004664456/", "lic": "No known restrictions", "lu": "", "r": 0.8074, "q": 345, "fw": 2326, "fh": 2881},
+{"k": "sfsquare", "e": 1, "y": "1851", "s": 1851, "t": "Portsmouth Square, San Francisco", "how": "Daguerreotype.", "by": "Attributed to Sterling C. McIntyre", "src": "https://www.loc.gov/item/2004664512/", "lic": "No known restrictions", "lu": "", "r": 1.3829, "q": 420, "fw": 3507, "fh": 2536},
+{"k": "school", "e": 1, "y": "1850s", "s": 1855, "t": "A school class with their teacher", "how": "Daguerreotype. Everyone had to hold still together.", "by": "Photographer unknown", "src": "https://www.loc.gov/item/2014655145/", "lic": "No known restrictions", "lu": "", "r": 1.355, "q": 452, "fw": 3771, "fh": 2783},
+{"k": "girls", "e": 1, "y": "1850s", "s": 1856, "t": "Two girls in off-the-shoulder dresses", "how": "Daguerreotype, hand colored. This scan is black and white.", "by": "Photographer unknown", "src": "https://www.loc.gov/item/2004664364/", "lic": "No known restrictions", "lu": "", "r": 0.8084, "q": 324, "fw": 2186, "fh": 2704},
+{"k": "mourning", "e": 2, "y": "1860s", "s": 1865, "t": "A girl in mourning, holding a photo of her father", "how": "Tintype in its case. The color was painted on by hand.", "by": "Photographer unknown", "src": "https://www.loc.gov/item/2010648759/", "lic": "No known restrictions", "lu": "", "r": 0.8354, "q": 579, "fw": 4035, "fh": 4830},
+{"k": "sanddunes", "e": 2, "y": "1867", "s": 1867, "t": "Sand dunes, Carson Desert, Nevada", "how": "Glass negative, printed on paper. The wagon hauled the photographer’s supplies.", "by": "Timothy H. O’Sullivan", "src": "https://www.loc.gov/item/96513065/", "lic": "No known restrictions", "lu": "", "r": 1.3503, "q": 487, "fw": 4059, "fh": 3006},
+{"k": "shoshone", "e": 2, "y": "1868", "s": 1868, "t": "Shoshone Falls, Idaho", "how": "Glass negative, printed on paper. The water moved during the exposure, so it turned to silk.", "by": "Timothy H. O’Sullivan", "src": "https://www.loc.gov/item/2004666655/", "lic": "No known restrictions", "lu": "", "r": 1.373, "q": 485, "fw": 4049, "fh": 2949},
+{"k": "horse", "e": 2, "y": "1878", "s": 1878, "t": "The Horse in Motion", "how": "Twelve cameras set off one after another. An early case of a photograph showing what the eye can’t see.", "by": "Eadweard Muybridge", "src": "https://www.loc.gov/item/97502309/", "lic": "No known restrictions", "lu": "", "r": 1.9248, "q": 476, "fw": 3969, "fh": 2062},
+{"k": "clam", "e": 3, "y": "About 1900", "s": 1900, "t": "Clam seller, Mulberry Bend, New York", "how": "Glass negative.", "by": "Byron", "src": "https://www.loc.gov/item/2016808737/", "lic": "No known restrictions", "lu": "", "r": 1.2458, "q": 1122, "fw": 9350, "fh": 7505},
+{"k": "beach", "e": 3, "y": "1900–06", "s": 1903, "t": "On the beach, Palm Beach, Florida", "how": "Glass negative, 8 by 10 inches.", "by": "Detroit Publishing Co.", "src": "https://www.loc.gov/item/2016798971/", "lic": "No known restrictions", "lu": "", "r": 1.3195, "q": 951, "fw": 7930, "fh": 6010},
+{"k": "mulberry", "e": 3, "y": "1900–10", "s": 1905, "t": "Mulberry Street, New York", "how": "Glass negative, 5 by 7 inches.", "by": "Detroit Publishing Co.", "src": "https://www.loc.gov/item/2016817801/", "lic": "No known restrictions", "lu": "", "r": 1.4538, "q": 1128, "fw": 9406, "fh": 6470},
+{"k": "bread", "e": 4, "y": "1905–15", "s": 1910, "t": "Bread seller, Samarkand", "how": "Three black and white shots through colored filters. The Library of Congress combined and retouched them digitally.", "by": "Sergei Prokudin-Gorskii", "src": "https://www.loc.gov/item/2018680236/", "lic": "No known restrictions", "lu": "", "r": 1.1696, "q": 395, "fw": 3297, "fh": 2819},
+{"k": "vase", "e": 4, "y": "1905–15", "s": 1910.1, "t": "Flowers in a vase", "how": "Three shots through colored filters, combined digitally.", "by": "Sergei Prokudin-Gorskii", "src": "https://www.loc.gov/item/2018679081/", "lic": "No known restrictions", "lu": "", "r": 1.1698, "q": 392, "fw": 3272, "fh": 2797},
+{"k": "teapot", "e": 4, "y": "1905–15", "s": 1910.2, "t": "A woman on a balcony, Italy", "how": "Three shots through colored filters, combined digitally.", "by": "Sergei Prokudin-Gorskii", "src": "https://www.loc.gov/item/2018679071/", "lic": "No known restrictions", "lu": "", "r": 1.1956, "q": 396, "fw": 3307, "fh": 2766},
+{"k": "flowersellers", "e": 4, "y": "1918", "s": 1918, "t": "Flower sellers, Boulevard de Rochechouart, Paris", "how": "Autochrome, an early color plate made with dyed grains of potato starch.", "by": "Auguste Léon", "src": "https://commons.wikimedia.org/wiki/File:36-34-62_Boulevard_Rochechouart,_Marchandes_de_fleurs_-_A14082.jpg", "lic": "CC0", "lu": "", "r": 1.3511, "q": 218, "fw": 1824, "fh": 1350},
+{"k": "dcstreet", "e": 5, "y": "1937", "s": 1937, "t": "Street scene, Washington, D.C.", "how": "35 mm film negative.", "by": "John Vachon", "src": "https://www.loc.gov/item/2017716773/", "lic": "No known restrictions", "lu": "", "r": 1.5317, "q": 490, "fw": 4085, "fh": 2667},
+{"k": "fire", "e": 5, "y": "1937", "s": 1937.1, "t": "Spectators at a fire, Washington, D.C.", "how": "35 mm film negative.", "by": "John Vachon", "src": "https://www.loc.gov/item/2017716831/", "lic": "No known restrictions", "lu": "", "r": 1.5336, "q": 490, "fw": 4090, "fh": 2667},
+{"k": "pram", "e": 5, "y": "1938", "s": 1938, "t": "Women with a baby carriage, Washington, D.C.", "how": "35 mm film negative.", "by": "Russell Lee", "src": "https://www.loc.gov/item/2017736349/", "lic": "No known restrictions", "lu": "", "r": 1.4935, "q": 483, "fw": 4025, "fh": 2695},
+{"k": "cascade", "e": 6, "y": "1941", "s": 1941, "t": "Main street, Cascade, Idaho", "how": "Color slide.", "by": "Russell Lee", "src": "https://www.loc.gov/item/2017877581/", "lic": "No known restrictions", "lu": "", "r": 1.4607, "q": 513, "fw": 4277, "fh": 2928},
+{"k": "sanjuan", "e": 6, "y": "1941", "s": 1941.5, "t": "A street in San Juan, Puerto Rico", "how": "Large color transparency.", "by": "Jack Delano", "src": "https://www.loc.gov/item/2017877825/", "lic": "No known restrictions", "lu": "", "r": 1.3436, "q": 829, "fw": 6914, "fh": 5146},
+{"k": "worker", "e": 6, "y": "1942", "s": 1942, "t": "Aircraft worker, Burbank, California", "how": "Large color transparency.", "by": "David Bransby", "src": "https://www.loc.gov/item/2017878866/", "lic": "No known restrictions", "lu": "", "r": 1.3076, "q": 861, "fw": 7180, "fh": 5491},
+{"k": "glasshouse", "e": 6, "y": "1942", "s": 1942.5, "t": "Finishing a bomber’s glass nose, Long Beach, California", "how": "Large color transparency.", "by": "Alfred T. Palmer", "src": "https://www.loc.gov/item/2017878928/", "lic": "No known restrictions", "lu": "", "r": 1.3379, "q": 849, "fw": 7083, "fh": 5294},
+{"k": "earthrise", "e": 7, "y": "1968", "s": 1968, "t": "Earth rising over the Moon, from Apollo 8", "how": "70 mm color film.", "by": "Bill Anders, NASA", "src": "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg", "lic": "Public domain", "lu": "", "r": 1.0, "q": 288, "fw": 2400, "fh": 2400},
+{"k": "state77", "e": 7, "y": "1977", "s": 1977, "t": "State Theater, Jewett City, Connecticut", "how": "Color slide.", "by": "John Margolies", "src": "https://www.loc.gov/item/2017703302/", "lic": "No known restrictions", "lu": "", "r": 0.6739, "q": 562, "fw": 3157, "fh": 4685},
+{"k": "modern78", "e": 7, "y": "1978", "s": 1978, "t": "Modern Diner, Pawtucket, Rhode Island", "how": "Color slide.", "by": "John Margolies", "src": "https://www.loc.gov/item/2017702224/", "lic": "No known restrictions", "lu": "", "r": 1.5008, "q": 572, "fw": 4771, "fh": 3179},
+{"k": "mickeys", "e": 7, "y": "1984", "s": 1984, "t": "Mickey’s Diner, St. Paul, Minnesota", "how": "Color slide.", "by": "John Margolies", "src": "https://www.loc.gov/item/2017702215/", "lic": "No known restrictions", "lu": "", "r": 1.5351, "q": 566, "fw": 4719, "fh": 3074},
+{"k": "astro", "e": 7, "y": "1987", "s": 1987, "t": "Astro Motel sign, Fresno, California", "how": "Color slide.", "by": "John Margolies", "src": "https://www.loc.gov/item/2017703592/", "lic": "No known restrictions", "lu": "", "r": 0.6726, "q": 557, "fw": 3124, "fh": 4645},
+{"k": "kirsch", "e": 8, "y": "1957", "s": 1957, "t": "The first digital image made on a computer", "how": "A printed baby photo scanned into a computer, 176 pixels on each side.", "by": "Russell Kirsch, National Bureau of Standards", "src": "https://commons.wikimedia.org/wiki/File:NBSFirstScanImage.jpg", "lic": "Public domain", "lu": "", "r": 0.7892, "q": 531, "fw": 3494, "fh": 4427},
+{"k": "hst93", "e": 8, "y": "1993", "s": 1993, "t": "A new camera on its way into the Hubble telescope", "how": "NASA’s Electronic Still Camera, black and white.", "by": "NASA", "src": "https://images.nasa.gov/details/s61e0015", "lic": "NASA image", "lu": "", "r": 1.0516, "q": 361, "fw": 3016, "fh": 2868},
+{"k": "hubble97", "e": 8, "y": "1997", "s": 1997, "t": "The Hubble telescope leaving the shuttle", "how": "Kodak DCS 460, a professional camera with 6 megapixels.", "by": "NASA", "src": "https://images.nasa.gov/details/s82e5937", "lic": "NASA image", "lu": "", "r": 1.5, "q": 367, "fw": 3060, "fh": 2040},
+{"k": "tulip97", "e": 8, "y": "1997", "s": 1997.3, "t": "Tulips in Tonami, Japan", "how": "Casio QV-100, an early home digital camera. It took 640 by 480 pixels, and this copy is slightly smaller.", "by": "kajikawa", "src": "https://commons.wikimedia.org/wiki/File:砺波チューリップ公園_-_panoramio_(3).jpg", "lic": "CC BY 3.0", "lu": "https://creativecommons.org/licenses/by/3.0", "r": 1.3333, "q": 60, "fw": 500, "fh": 375},
+{"k": "kyoto97", "e": 8, "y": "1997", "s": 1997.4, "t": "Traffic near Yasaka Shrine, Kyoto", "how": "Casio QV-100, 640 by 480 pixels. This copy is slightly smaller.", "by": "kajikawa", "src": "https://commons.wikimedia.org/wiki/File:京都八坂神社_-_panoramio.jpg", "lic": "CC BY 3.0", "lu": "https://creativecommons.org/licenses/by/3.0", "r": 1.3333, "q": 60, "fw": 500, "fh": 375},
+{"k": "alt98", "e": 8, "y": "1998", "s": 1998, "t": "Half-timbered houses, Altlußheim, Germany", "how": "Kodak DC210, about one megapixel.", "by": "AKrauss", "src": "https://commons.wikimedia.org/wiki/File:19980414_-_Altlußheim_002.jpg", "lic": "CC BY-SA 3.0", "lu": "https://creativecommons.org/licenses/by-sa/3.0", "r": 1.3333, "q": 115, "fw": 960, "fh": 720},
+{"k": "train00", "e": 9, "y": "2000", "s": 2000, "t": "Árpád railbus, Veresegyház, Hungary", "how": "Casio QV-100, 640 by 480 pixels. This copy is slightly smaller.", "by": "HoremWeb", "src": "https://commons.wikimedia.org/wiki/File:Arpad_railbus_at_Veresegyház_station_display.jpg", "lic": "Public domain", "lu": "", "r": 1.3333, "q": 60, "fw": 500, "fh": 375},
+{"k": "ip_sd", "e": 9, "y": "2008", "s": 2008, "t": "12th & Imperial trolley station, San Diego", "how": "The original iPhone, 2 megapixels.", "by": "Alex537", "src": "https://commons.wikimedia.org/wiki/File:12th&_Imperial_Station.JPG", "lic": "CC BY-SA 4.0", "lu": "https://creativecommons.org/licenses/by-sa/4.0", "r": 0.75, "q": 153, "fw": 960, "fh": 1280},
+{"k": "capitol08", "e": 9, "y": "2008", "s": 2008.5, "t": "The U.S. Capitol at dusk, Washington, D.C.", "how": "Nikon D3, a 12-megapixel professional camera.", "by": "Bill Ingalls, NASA", "src": "https://images.nasa.gov/details/200806240001HQ", "lic": "NASA image", "lu": "", "r": 1.4676, "q": 432, "fw": 3603, "fh": 2455},
+{"k": "ip_paris", "e": 9, "y": "2009", "s": 2009, "t": "May Day on Rue Saint-Antoine, Paris", "how": "The original iPhone, 2 megapixels.", "by": "Jean-François Gornet", "src": "https://commons.wikimedia.org/wiki/File:1er_mai_rue_St_Antoine,_Paris_2009.jpg", "lic": "CC BY-SA 2.0", "lu": "https://creativecommons.org/licenses/by-sa/2.0", "r": 1.3333, "q": 153, "fw": 1280, "fh": 960},
+{"k": "aurora", "e": 9, "y": "2012", "s": 2012, "t": "Northern lights, from the space station", "how": "Nikon D3S. A half-second exposure in near darkness.", "by": "NASA", "src": "https://images.nasa.gov/details/iss030e102292", "lic": "NASA image", "lu": "", "r": 1.5028, "q": 510, "fw": 4256, "fh": 2832},
+{"k": "tulip14", "e": 10, "y": "2014", "s": 2014, "t": "Tulips in Houston, Texas", "how": "Professional digital camera, 36 megapixels.", "by": "Carol M. Highsmith", "src": "https://www.loc.gov/item/2014630985/", "lic": "No known restrictions", "lu": "", "r": 1.4984, "q": 883, "fw": 7360, "fh": 4912},
+{"k": "modern18", "e": 10, "y": "2018", "s": 2018, "t": "Modern Diner, Pawtucket, Rhode Island", "how": "Professional digital camera. The diner was moved to this spot in 1984.", "by": "Carol M. Highsmith", "src": "https://www.loc.gov/item/2018700651/", "lic": "No known restrictions", "lu": "", "r": 1.5918, "q": 894, "fw": 7453, "fh": 4682},
+{"k": "neon", "e": 10, "y": "2021", "s": 2021, "t": "Sunliner Diner at dusk, Pigeon Forge, Tennessee", "how": "Professional digital camera.", "by": "Carol M. Highsmith", "src": "https://www.loc.gov/item/2021756550/", "lic": "No known restrictions", "lu": "", "r": 1.3335, "q": 1704, "fw": 14204, "fh": 10652},
+{"k": "earthset", "e": 10, "y": "2026", "s": 2026.1, "t": "Earth setting behind the Moon, from Artemis II", "how": "Nikon D5, 21 megapixels.", "by": "NASA", "src": "https://images.nasa.gov/details/art002e021278", "lic": "NASA image", "lu": "", "r": 1.5, "q": 668, "fw": 5568, "fh": 3712},
+{"k": "moonphone", "e": 10, "y": "2026", "s": 2026.2, "t": "The Moon, from Artemis II", "how": "iPhone 17 Pro Max, held by a crew member.", "by": "NASA", "src": "https://images.nasa.gov/details/art002e042013", "lic": "NASA image", "lu": "", "r": 0.75, "q": 483, "fw": 3024, "fh": 4032},
+{"k": "lyon", "e": 10, "y": "2026", "s": 2026.3, "t": "Pont Wilson at night, Lyon", "how": "iPhone 18 Pro, 1/24 of a second.", "by": "Corentin Eustacchi", "src": "https://commons.wikimedia.org/wiki/File:Pont_Wilson_(Lyon,_2026,_de_nuit).jpg", "lic": "CC BY-SA 4.0", "lu": "https://creativecommons.org/licenses/by-sa/4.0", "r": 1.3333, "q": 230, "fw": 1920, "fh": 1440},
+{"k": "dundas", "e": 10, "y": "2026", "s": 2026.4, "t": "Dundas Street West, Toronto", "how": "iPhone 18 Pro, 48 megapixels.", "by": "Dillan Payne", "src": "https://commons.wikimedia.org/wiki/File:Dundas_Street_West_and_Bathurst_Street_in_Toronto,_December_5_2026_(04).jpg", "lic": "CC BY-SA 4.0", "lu": "https://creativecommons.org/licenses/by-sa/4.0", "r": 1.3333, "q": 460, "fw": 3840, "fh": 2880}];
+const PAIRS=[{"n": "Earth from the Moon, 1968 and 2026", "k": ["earthrise", "earthset"]},
+{"n": "Daguerreotype and 1997 digital", "k": ["school", "kyoto97"]},
+{"n": "Same diner, 1978 and 2018", "k": ["modern78", "modern18"]},
+{"n": "City street, 1840s and 2026", "k": ["chestnut", "dundas"]},
+{"n": "Tulips, 1997 and 2014", "k": ["tulip97", "tulip14"]},
+{"n": "Portraits, 1860s and 1942", "k": ["mourning", "worker"]},
+{"n": "Glass plate and first iPhone", "k": ["mulberry", "ip_sd"]}];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const src=(p,v)=>`p/${p.k}${v||''}.jpg`,px=p=>p.q<200?'px':'';
+const by=Object.fromEntries(P.map((p,i)=>[p.k,i]));
+let close=false,at=0;
+$('count').textContent=P.length;
+$('slices').innerHTML=ERAS.map(e=>`<a href="#${e.id}" aria-label="${esc(e.name)}, ${esc(e.span)}"><img src="${src(P[by[e.pic]],'-s')}" alt="" style="object-position:${e.pos}"><b>${esc(e.tab)}</b></a>`).join('');
+$('eras').innerHTML=ERAS.map((e,n)=>`<section class="era band" id="${e.id}"><div><div class="yr">${esc(e.span)}</div><h2>${esc(e.name)}</h2><p>${esc(e.text)}</p></div><div class="set">${P.map((p,i)=>p.e!==e.n?'':`<figure style="--r:${p.r}"${p.r<1?' class="tall"':''}><button class="shot" data-i="${i}" aria-label="Open ${esc(p.t)}, ${esc(p.y)}"><img loading="lazy" src="${src(p,'-s')}" alt="${esc(p.t)}"></button><figcaption><b>${esc(p.y)}</b>${esc(p.t)}<span>${esc(p.how)}</span></figcaption></figure>`).join('')}</div></section>`).join('');
+const shots=[...document.querySelectorAll('.shot')];
+const setView=c=>{const y=[...document.querySelectorAll('.era')].find(s=>s.getBoundingClientRect().bottom>150),o=y&&y.getBoundingClientRect().top;
+ close=c;document.body.classList.toggle('close',c);$('vWhole').setAttribute('aria-pressed',!c);$('vClose').setAttribute('aria-pressed',c);
+ shots.forEach(b=>{const p=P[b.dataset.i],m=b.firstChild;m.src=src(p,c?'-d':'-s');m.className=c?px(p):''});
+ if(y&&o<150)scrollTo({top:y.getBoundingClientRect().top+scrollY-76,behavior:'instant'})};
+$('vWhole').onclick=()=>setView(false);$('vClose').onclick=()=>setView(true);
+const fit=()=>{$('view').classList.remove('big');$('big').style.width=''};
+const show=i=>{at=(i+P.length)%P.length;const p=P[at];fit();$('big').src=src(p);$('big').alt=p.t;$('iT').textContent=p.y+'  '+p.t;$('iH').textContent=p.how;
+ $('iC').innerHTML=`${esc(p.by)}. ${p.lu?`<a href="${esc(p.lu)}">${esc(p.lic)}</a>`:esc(p.lic)}. <a href="${esc(p.src)}">Original file</a>`;if(!$('dlg').open)$('dlg').showModal()};
+$('eras').onclick=e=>{const b=e.target.closest('.shot');if(b)show(+b.dataset.i)};
+$('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('shut').onclick=()=>$('dlg').close();
+$('big').onclick=e=>{const v=$('view'),g=$('big');if(v.classList.contains('big'))return fit();const r=g.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,w=Math.max(r.width*3,Math.min(g.naturalWidth,r.width*5));
+ v.classList.add('big');g.style.width=w+'px';const h=w*r.height/r.width;v.scrollTo(fx*w-v.clientWidth/2,fy*h-v.clientHeight/2)};
+$('dlg').onkeydown=e=>{if($('view').classList.contains('big'))return;if(e.key==='ArrowRight')show(at+1);if(e.key==='ArrowLeft')show(at-1)};
+const opts=k=>P.map(p=>`<option value="${p.k}"${p.k===k?' selected':''}>${esc(p.y)}: ${esc(p.t)}</option>`).join('');
+const side=(k,n)=>{const p=P[by[k]];return `<div><select id="sel${n}" aria-label="Photo ${n+1}">${opts(k)}</select><div class="w"><img src="${src(p)}" alt="${esc(p.t)}"></div><img class="c ${px(p)}" src="${src(p,'-d')}" alt="Close-up of ${esc(p.t)}"><span>${esc(p.how)}</span></div>`};
+let pair=PAIRS[0].k.slice();
+const draw=()=>{$('two').innerHTML=side(pair[0],0)+side(pair[1],1);[0,1].forEach(n=>$('sel'+n).onchange=e=>{pair[n]=e.target.value;draw();$('sel'+n).focus()});
+ $('chips').innerHTML=PAIRS.map((q,i)=>`<button data-p="${i}" aria-pressed="${q.k.join()===pair.join()}">${esc(q.n)}</button>`).join('')};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){pair=PAIRS[b.dataset.p].k.slice();draw()}};draw();
+$('credits').innerHTML=P.map(p=>`<li>${esc(p.y)}, <a href="${esc(p.src)}">${esc(p.t)}</a>. ${esc(p.by)}. ${p.lu?`<a href="${esc(p.lu)}">${esc(p.lic)}</a>, trimmed and resized`:esc(p.lic)}.</li>`).join('');
+}
+</script>
+</body>
+</html>
